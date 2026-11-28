@@ -7,7 +7,7 @@ description: Use only when the user explicitly requests wally-asset-designer or 
 
 规划可复用的图片资产、动态角色参考与白模视频参考，按用户请求交付定义、提示词或资产。
 
-Version: `wally-asset-designer@2026-11-09-v3.15-single-scene-assets`
+Version: `wally-asset-designer@2026-11-28-v3.16-cxx-back-head-layout`
 
 ## 共用边界
 
