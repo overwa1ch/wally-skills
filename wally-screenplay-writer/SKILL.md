@@ -2,21 +2,17 @@
 name: wally-screenplay-writer
 description: >
   仅在用户明确点名 wally-screenplay-writer、$wally-screenplay-writer 或山音超级编剧大师并要求使用时启用。
-  山音超级编剧大师——由 @山音 设计的四格式影视编剧技能。
-  支持概念超短片（1-3分钟，What-If / How-to-Tell）、叙事短片（5-10分钟）、
-  长片（约90分钟，商业/文艺）和多集剧集。用于定义作品形态、写剧本、写短片、
-  写电影、写剧集、想故事、故事点子、故事大纲、人物设计、节拍表、beat sheet、
-  Save the Cat、Story Circle、McKee、场景拆解、完整剧本、剧本医生、原创对白、
-  台词写作、对白改写、对白诊断、台词改写和旁白改写；也接受任意阶段的已有材料，
-  从当前匹配步骤继续。未点名本技能的普通创作请求按常规任务处理。
-  不要用于导演脚本、分镜、静态资产或最终视频提示词。
+  四格式影视编剧技能（概念超短片、叙事短片、长片、剧集），负责剧本创作与修订、人物与结构开发、
+  场景拆解、剧本与场景诊断，以及原创对白、台词写作、对白改写、对白诊断和旁白措辞；
+  可承接万字纲或任意阶段已有材料继续开发，亦可从零锐化编剧前提。
+  未点名不触发；不用于导演脚本、分镜、图片与参考资产或最终视频提示词。
 ---
 
 # 山音超级编剧大师
 
 > Designed by @山音
 
-Current version: `wally-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff` — 按当前任务选择内容、字段与方法，省略无依据或无作用的补充。
+Version: `wally-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff` — 按当前任务选择内容、字段与方法，省略无依据或无作用的补充。
 
 以视觉构建文本，以戏剧动作为基本单位，用潜台词替代直白表达。每一句台词、每一个场景都必须能被摄影机拍到或被麦克风收录。
 
@@ -31,11 +27,10 @@ Current version: `wally-screenplay-writer@2026-10-30-v2.4-performance-camera-han
 
 ## 职责边界
 
-- 故事支点（灵感／创意）与万字纲由用户明确调用 `story-idea-generator` 生成；本技能接受万字纲或任意阶段的已有故事材料，继续写作、修改与诊断剧本。
-
+- 专门的批量故事支点（三要素八属性）与四幕十序列万字纲由用户明确调用 `story-idea-generator` 生成；本技能接受万字纲或任意阶段的已有故事材料，继续写作、修改与诊断剧本（承接映射见 [开发细则](references/development-workflow.md#承接万字纲)）。若用户明确点名本技能从零开始且尚无成熟前提，则通过内置 [选题工具库](references/ideation-toolkit.md) 内部引导、直接锐化编剧前提。
 - 本技能负责故事开发、人物、结构、场景、完整剧本、剧本诊断，以及对白和旁白措辞的创作、改写、诊断与批准。
 - `wally-performance-designer` 与 `wally-camera-designer` 只执行用户已锁定或本技能已批准的对白/旁白措辞；前者负责表演、口型与停顿，后者负责时序、声音位置和声学执行，均不负责发明或改写措辞。
-- 导演脚本、分镜、静态资产和最终视频提示词交给对应技能，本技能不越界代做。
+- 导演脚本、分镜、图片与参考资产和最终视频提示词交给对应技能，本技能不越界代做。
 
 ## 铁律
 
@@ -98,36 +93,36 @@ Current version: `wally-screenplay-writer@2026-10-30-v2.4-performance-camera-han
 
 | 格式 | 默认路由条件 | 参考资料 |
 | --- | --- | --- |
-| 概念超短片 | 1-3分钟概念片、What-If、How-to-Tell；核心是概念或叙事形式 | `references/format-ultrashort.md` |
-| 叙事短片 | 5-10分钟、以人物行动完成一个叙事事件 | `references/format-short.md` |
-| 长片 | 电影、长片、约90分钟 | `references/format-feature.md` |
-| 剧集 | 剧集、连续剧、多集内容 | `references/format-series.md` |
+| 概念超短片 | 1-3分钟概念片、What-If、How-to-Tell；核心是概念或叙事形式 | [references/format-ultrashort.md](references/format-ultrashort.md) |
+| 叙事短片 | 5-10分钟、以人物行动完成一个叙事事件 | [references/format-short.md](references/format-short.md) |
+| 长片 | 电影、长片、约90-100分钟 | [references/format-feature.md](references/format-feature.md) |
+| 剧集 | 剧集、连续剧、多集内容 | [references/format-series.md](references/format-series.md) |
 
-- 每次创作都按需读取 `references/core-methodology.md` 的当前相关章节，再读取所选格式的当前步骤。
+- 每次创作都按需读取 [references/core-methodology.md](references/core-methodology.md) 的当前相关章节，再读取所选格式的当前步骤。
 - What-If 或 How-to-Tell 进入概念超短片；明确电影 / 长片进入长片；多集内容进入剧集。实际体量偏离默认值时，按用户真实体量缩放方法；有明确时长时保留该约束，不为迁就方法改片长或另建路线。
 - **1-3分钟完整叙事**或**3-5分钟叙事**可借用叙事短片方法，按实际容量取舍人物与场景；不强制扩为5-10分钟，也不强制改成概念超短片。只有叙事目标确实不清、会导致不同结果时才询问。
 - 已有材料的定向对白、旁白、场景改写或诊断不依赖完整格式路由时，直接从匹配步骤处理；未知且不影响本轮的字段省略。
 - 从零创作时，先用已有信息推进；只有缺失条件确实阻塞当前工作时，才问一个简短问题。
-- 用户没有明确故事概念时，用 `core-methodology.md` 第九节内部引导，不把选题路径直接展示成菜单。
+- 用户没有明确故事概念时，用 [references/ideation-toolkit.md](references/ideation-toolkit.md) 内部引导，不把选题路径直接展示成菜单。
 
 ## 按当前步骤读取
 
 先判断格式、已有材料所在步骤和本轮决策，再渐进读取；不要防御性加载整份长参考文件。
 
-1. 用 `rg -n '^#{1,3} '` 检查对应 reference 的章节位置。
+1. 先定位对应 reference 的章节位置；有终端且支持 ripgrep 时可用 `rg -n '^#{1,3} '` 快速定位，否则按文件顶部的目录分段读取。
 2. 只读取所选格式的当前步骤，以及为该步骤直接提供规则的核心章节。
-3. 当前决定需要跨格式借鉴、长内容检查点或剧本医生时，再补读对应章节。
+3. 当前决定需要选题引导、跨格式借鉴、长内容检查点或剧本医生时，再按需加载对应模块。
 
-| 当前需要 | 读取 `core-methodology.md` |
+| 当前需要 | 读取入口 |
 | --- | --- |
-| 没有明确概念 | 第九节“选题工具库” |
-| 破题或核心冲突 | 第零节“横截面原则”按需 + 第一节“戏剧动作” |
-| 人物 | 第二节“人物设计” |
-| 开场、结构或节奏 | 第三点五节、第六节、第七节中的直接相关部分 |
-| 场景或剧本写作、对白 | 第三节“视听化写作” + 第五节“剧本格式规范” |
-| 明确自检或剧本医生 | 第四节 + 所选格式的诊断/陷阱部分 |
-| 当前方法受阻且需借鉴 | 第八节“跨格式技法借鉴” |
-| 长片/剧集到达检查点 | 第十节“记忆检查点系统” |
+| 没有明确概念 | [references/ideation-toolkit.md](references/ideation-toolkit.md) |
+| 破题或核心冲突 | [core-methodology.md](references/core-methodology.md) 零（按需）+ 一“戏剧动作” |
+| 人物 | [core-methodology.md](references/core-methodology.md) 二“人物设计” |
+| 开场、结构或节奏 | [core-methodology.md](references/core-methodology.md) 四“开场钩子” + 七“双轨节奏与时长控制” |
+| 场景或剧本写作、对白 | [core-methodology.md](references/core-methodology.md) 三“视听化写作” + 六“剧本格式规范” |
+| 明确自检或剧本医生 | [core-methodology.md](references/core-methodology.md) 五“自检体系” + 所选格式的诊断/陷阱部分 |
+| 当前方法受阻且需借鉴 | [references/cross-format-borrowing.md](references/cross-format-borrowing.md) |
+| 较长短片/长片/剧集到达检查点 | [references/memory-checkpoints.md](references/memory-checkpoints.md) |
 
 格式 reference 的读取范围：
 
@@ -138,15 +133,18 @@ Current version: `wally-screenplay-writer@2026-10-30-v2.4-performance-camera-han
 
 ## 分步开发与检查点
 
-用户选择分步开发、要求锁定或需要长片／剧集检查点时，读取 [开发细则](references/development-workflow.md) 的对应章节：八步产物、格式缩放、审批菜单或长内容功能。普通答疑、成稿和局部修改不加载这些交付细则。
+用户选择分步开发、要求锁定、承接万字纲或需要长内容检查点时，读取 [开发细则](references/development-workflow.md) 的对应章节。普通答疑、成稿和局部修改不加载审批细则。
 
 ## 参考资料索引
 
 | 文件 | 内容 | 何时读取 |
 | --- | --- | --- |
-| `references/development-workflow.md` | 分步产物、审批菜单、长内容检查点 | 用户选择对应工作方式时读取相关章节 |
-| `references/core-methodology.md` | 戏剧动作、人物、视听写作、潜台词、开场、节奏、时长、选题、检查点与自检 | 按当前步骤读取对应章节 |
-| `references/format-ultrashort.md` | 概念超短片三步流程；What-If、How-to-Tell 与视听武器库 | 创作概念超短片时按分支和步骤读取 |
-| `references/format-short.md` | 5-10分钟叙事短片；四段式与完整八步流程 | 创作叙事短片时按当前步骤读取 |
-| `references/format-feature.md` | 约90分钟长片；结构选型、Subplot、伏笔与世界观 | 创作长片时按当前决定读取 |
-| `references/format-series.md` | 剧集配置、季度规划、分集大纲、逐集八步与连续性 | 创作剧集时按当前阶段读取 |
+| [references/development-workflow.md](references/development-workflow.md) | 八步基础合同、承接万字纲映射、审批菜单、长内容功能 | 分步开发、承接万字纲或锁定流程时读取 |
+| [references/core-methodology.md](references/core-methodology.md) | 零–七：横截面、戏剧动作、人物、视听、开场钩子、自检、格式规范、双轨节奏与时长 | 按当前步骤读取对应章节 |
+| [references/ideation-toolkit.md](references/ideation-toolkit.md) | 五条内部选题路径与启发提问（不向用户展示菜单） | 从零创作且用户尚无成熟前提时读取 |
+| [references/cross-format-borrowing.md](references/cross-format-borrowing.md) | 跨格式技法借鉴地图（概念/短片/长片/剧集互借） | 创作受阻或剧本医生诊断需要跨格式工具时读取 |
+| [references/memory-checkpoints.md](references/memory-checkpoints.md) | 记忆检查点触发条件、通用/长片/剧集快照模板与文件/对话持久化 | 较长短片/长片/剧集到达检查点或跨会话续写时读取 |
+| [references/format-ultrashort.md](references/format-ultrashort.md) | 概念超短片三步流程；What-If、How-to-Tell 与视听武器库 | 创作概念超短片时按分支和步骤读取 |
+| [references/format-short.md](references/format-short.md) | 5-10分钟叙事短片；四段式、完整八步流程与短片节奏技法 | 创作叙事短片时按当前步骤读取 |
+| [references/format-feature.md](references/format-feature.md) | 90-100分钟长片；结构选型、Subplot、伏笔与世界观 | 创作长片时按当前决定读取 |
+| [references/format-series.md](references/format-series.md) | 剧集配置、季度规划、分集大纲、逐集八步与连续性管理系统 | 创作剧集时按当前阶段读取 |

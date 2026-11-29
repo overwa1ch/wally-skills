@@ -26,6 +26,6 @@ Version: `wally-camera-designer@2026-10-30-v1.5-conditional-flare`
 
 ## 内容边界
 
-- 保留故事、已确认台词、表演设计及用户明确的执行决定，设计它们如何被看到和听到。
-- 原创或改写台词属于 `wally-screenplay-writer`；人物意图、策略与逐拍表演属于 `wally-performance-designer`；近身格斗招式属于 `higgsfield-fight-scene`；图片资产与白模视频参考制作属于 `wally-asset-designer`。仅在当前工作确实依赖缺失内容时指出缺口，不自动扩展任务。
-- 本技能的提示词可直接作为白模视频制作的镜头依据。
+- 保留故事、上游 `## 作品定义`（若有，不将其元数据转写为画面物件或台词）、已确认台词、表演设计及用户明确的执行决定，设计它们如何被看到和听到。
+- 原创或改写台词属于 `wally-screenplay-writer`；人物意图、策略与逐拍表演属于 `wally-performance-designer`；近身格斗招式属于 `higgsfield-fight-scene`；后期剪辑音效、配乐衔接与强弱拍转场属于 `wally-sound-designer`；图片资产与白模造型规范属于 `wally-asset-designer`；按分镜制作或修订白模预演视频属于 `wally-storyboard-designer`。仅在当前工作确实依赖缺失内容时指出缺口，不自动扩展任务。
+- 本技能的提示词可直接作为白模预演视频制作的镜头依据。

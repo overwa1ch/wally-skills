@@ -13,3 +13,7 @@ These third-party source files are excluded from Wally's MIT license. Original a
 ## Method references
 
 Camera and Performance methods reference the same article's Anamorphic Look and character-acting skill. Their Wally entries are adapted instructions; complete source packages and the ANERNEQ project are not included as installed Wally skills.
+
+## Sound transition audio assets
+
+`wally-sound-designer/assets/music-transition/` bundles five processed FLAC layers derived from Freesound `CC0` recordings. Original titles, creators, Freesound source URLs, and layer mappings are listed in [SOURCES.md](wally-sound-designer/assets/music-transition/SOURCES.md).

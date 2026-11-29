@@ -25,7 +25,7 @@
 
 ## 段落与顺序
 
-段落采用下方名称与顺序；缺少有效内容或不适用的段落省略，不为补齐结构编写信息。顺序表达希望视频模型先掌握的信息优先级，靠后的要求仍须满足。标签统一大写，保留英文与半角冒号，镜头标题使用 `SHOT`，正文使用用户要求的语言。
+段落采用下方名称与顺序；**按需与零预设原则**：缺少有效内容或不适用的段落省略，不为补齐结构编写信息，也不默认套用参考项目的设定、焦段、特殊介质、极夜／自然光限定、低曝光、低机位、偏心构图、暗背景或固定负面清单（未指定画幅与成像方式时见下方 STYLE 的条件默认）。顺序表达希望视频模型先掌握的信息优先级，靠后的要求仍须满足。标签统一大写，保留英文与半角冒号，镜头标题使用 `SHOT`，正文使用用户要求的语言。
 
 ```text
 REFERENCE:
@@ -46,7 +46,7 @@ NEGATIVE:
 - 白模视频只参考大致运镜、人物调度和分镜构图，在 `REFERENCE` 中明确这一范围，不要求严格复刻其位移、节奏或轨迹。人物、场景和道具的最终外观依据对应素材及文字设定，具体动作、表情和对白按镜头正文执行；不把白模中的占位几何、颜色、材质、场景结构或部件造型作为成片依据。`THE SHOT`、`CAMERA` 等段落直接描述最终希望发生的表演和画面，不写“按照白模执行”；允许在上述参考范围内自然补全表演与摄影衔接，不擅自重设已确认的动作和运镜。
 - 绑定场景参考时，在 `REFERENCE` 中写明它只决定空间、材质、陈设与光照特征，机位与构图以提示词为准。
 - 名称采用大写拉丁字母，多词用下划线连接，如 `@MARA`、`@KNIFE`、`@BEDROOM_DAY`。名称须清楚对应对象，同一对象在 REFERENCE 与正文中使用一致名称；示例只说明命名方式。
-- 名称与实际参考素材一一对应。在支持原生 `@` 引用的平台中，从素材列表插入实际引用，并核对规范名称对应的对象与绑定素材；命名调整不改变参考对象，手打标签不等于完成素材绑定。
+- 名称与实际参考素材（对应 `wally-asset-designer` 资产编号 `Cxx` / `Cxx-ref` / `Gxx` / `CSxx` / `Pxx` / `Pxx-state` / `Sxx` / `WBxx` 或其他可用参考）一一对应。在支持原生 `@` 引用的平台中，从素材列表插入实际引用，并核对规范名称对应的对象与绑定素材；命名调整不改变参考对象，手打标签不等于完成素材绑定。
 - 参考图已清楚传递的信息无需全面复述，说明聚焦本次需要明确的内容。动作过程、镜头变化与详细光照控制写入对应时间段或负责该内容的段落，与 REFERENCE 中的特征和起始状态保持衔接。
 - `FORMAT`、`STYLE`、`CAMERA`、`THE SHOT`、`LIGHT`、`AUDIO`、`NEGATIVE` 按下方对应小节写。
 - `ACTING TASKS` 由人物表演提供，只写这场戏的事件、场面规则和每个人物的策略；面部与目光控制写进人物策略或对应时间段。简单表演、THE SHOT 已表达充分时省略。
@@ -80,22 +80,22 @@ REFERENCE:
 
 ## FORMAT
 
-用一两句交代本条输入的影像形式、已确定画幅与时长、镜头数与切点、运动时间尺度和对白呈现方式。只选本次需要先明确的信息；有助于理解时可加一句事件走向，不在这里重述完整时间段。单镜、无剪切、实时运动或同期对白均按实际设计填写，不把参考项目的设置变成默认要求；画幅尚未确定时见下方 STYLE 的默认。
+用一两句交代本条输入的影像形式、已确定画幅与时长、镜头数与切点、运动时间尺度和对白呈现方式。只选本次需要先明确的信息；有助于理解时可加一句事件走向，不在这里重述完整时间段。单镜、无剪切、实时运动或同期对白均按实际设计填写；画幅尚未确定时见下方 STYLE 的默认。
 
 总时长、镜头数与剪切数须与实际镜头和时间线一致，例如 `9.0s. Shots: 1. Cuts: 0.`；示例不构成默认设置。只填写已有依据的项目，估时须标明，不为补齐编造时长或剪切安排。
 
 ## STYLE
 
-采用成像定位写法，保留成像定位及配套否定：明确画面应呈现何种真实摄影或电影影像，再写关键视觉特征与需要排除的成像外观。真人胶片电影取向可沿用以下表达，具体摄影介质、画幅与光学选择另按项目填写：
+采用成像定位写法，明确画面应呈现何种真实摄影、实拍电影或目标风格介质，再写关键视觉特征（颗粒、锐化、高光过渡等）；需排除 3D／CGI／数字塑料感等成像外观时写入文末 `NEGATIVE:`。实拍胶片取向的正面成像参考写法（具体摄影介质、画幅与光学选择另按项目填写）：
 
 ```text
-STYLE: a real photographed frame — indistinguishable from a still lifted out of a modern photochemical arthouse feature. Cinematic, filmic, MEGA-REAL, NOT a render, NOT 3D, NOT AI-CGI, NOT digital-clean. Absolute live-action naturalism. NOBODY can tell this is AI.
+STYLE: Photographed live-action motion picture frame on natural photochemical film stock; organic skin pores and fabric weave, fine film grain, gentle highlight roll-off, grounded natural color depth without over-sharpening.
 ```
 
-用户和项目都没有指定画幅与成像方式时，默认使用 2.39:1 变形宽银幕胶片观感：FORMAT 写 2.39:1，平台没有该比例时选 21:9；STYLE 使用下面的写法，夜景、室内、黄昏或钨丝灯选 tungsten-balanced 500-speed，日光或阴天选 daylight-balanced 250-speed。
+用户和项目都没有指定画幅与成像方式时，默认使用 2.39:1 变形宽银幕胶片观感：FORMAT 写 2.39:1，平台没有该比例时选 21:9；STYLE 使用下面的写法，夜景、室内、黄昏或钨丝灯选 tungsten-balanced 500-speed，日光或阴天选 daylight-balanced 250-speed（需排除 CGI／渲染感时将 `CGI look, 3D render look` 写入文末 `NEGATIVE:`）。
 
 ```text
-STYLE: shot on real 35mm film, [tungsten-balanced 500-speed / daylight-balanced 250-speed] colour negative film grain; anamorphic perspective with oval background highlights, gentle highlight bloom and restrained edge character, faces undistorted; natural true-to-life color; gritty documentary film realism, indistinguishable from a real photograph, absolutely no CGI or render look.
+STYLE: shot on real 35mm film, [tungsten-balanced 500-speed / daylight-balanced 250-speed] color negative film grain; anamorphic perspective with oval background highlights, gentle highlight bloom and restrained edge character, faces undistorted; natural true-to-life color; gritty documentary film realism, indistinguishable from a real photograph.
 ```
 
 默认只用于没有方向的时候。用户指定、项目已在使用的风格、风格参考图或已确认的稿件优先；已选数字摄影、风格化游戏画面或其他风格时，替换与其不符的介质和外观措辞。默认观感下，画面里有明亮的实际光源时，写轻微的横向光条并指明来自哪个光源，写法见[光学与变形镜头](optics-anamorphic.md)：整场都有的光源写在 STYLE，只在某一刻出现的写进对应时间段；没有明亮光源时不写，已选择排除眩光时保留该决定。65mm 与重颗粒不作默认。
@@ -105,8 +105,14 @@ STYLE: shot on real 35mm film, [tungsten-balanced 500-speed / daylight-balanced 
 时代、地域和文化锚点可按需用短句写在 STYLE 开头，与 REFERENCE 或相关镜头中的设定保持一致。地点与时段保留在 REFERENCE 或相关镜头中；光照写入 LIGHT。STYLE 不承载剧情、时长或镜头数。
 
 - 已选变形镜头外观，或当前画面需要明确光学特征时，按[光学与变形镜头](optics-anamorphic.md)写本次需要的可见特征，不额外附加65mm、强挤压或重颗粒。需要排除镜头眩光时写进 NEGATIVE。
-- 整场需要强调的质感取向，例如材质纹理与使用痕迹，可以在 STYLE 中简短交代；本镜具体的质感、痕迹与身体反应写进对应时间段。只选在已定取景中能读到、对画面有控制作用的细节，不写汗液、汗湿描写。
-- STYLE 管总体成像定位、介质、配色、明暗、成像特征与光学；LIGHT 管具体光源、方向、软硬、亮度与色温关系，以及哪些对象受到照射。同一要求放在实际负责的段落，去重复不删除已确认的控制。
+- 整场需要强调的质感取向，例如材质纹理与使用痕迹，可以在 STYLE 中简短交代；本镜具体的质感、痕迹与身体反应写进对应时间段。只选在已定取景中能读到、对画面有控制作用的细节，默认不为增强真实感而自行添加汗液、汗湿描写，仅在剧情或用户明确要求时写入。
+- 同一要求放在实际负责的段落，去重复不删除已确认的控制。`STYLE`、`LIGHT` 与 `THE SHOT（本镜质感与反应）` 单一职责分工：
+
+| 段落 | 单一职责 | 不写 |
+| --- | --- | --- |
+| `STYLE` | 总体成像定位、摄影介质、整体配色与明暗取向、颗粒／锐化／高光过渡与整场光学特征 | 具体光源布置、逐部位受光、剧情或时长 |
+| `LIGHT` | 具体光源、方向、软硬、亮度与色温关系、受光对象与区域 | 总体成像介质（具体变化入 `THE SHOT`） |
+| `THE SHOT（本镜质感与反应）` | 本镜已定取景中可读的具体材质纹理、使用痕迹、环境作用细节与身体反应 | 总体成像／配色／光源、微表情部位拆解 |
 
 ## CAMERA
 
@@ -119,7 +125,7 @@ CAMERA 写适用范围内的总体摄影方案，按需包括：
 - **视线：** 人物站坐等高低差下的视线方向。
 - **台词与镜头对应：** 多镜对白时，每句台词完整落在哪个镜头。
 
-只写当前画面需要明确的关系；具体运动与构图变化写入 THE SHOT 对应时间段。不强制使用参考项目的低机位、偏心构图或暗背景。方法见[摄影设计](camera-craft.md)。
+只写当前画面需要明确的关系；具体运动与构图变化写入 THE SHOT 对应时间段。方法见[摄影设计](camera-craft.md)。
 
 ## THE SHOT
 
@@ -132,7 +138,7 @@ CAMERA 写适用范围内的总体摄影方案，按需包括：
 
 ## LIGHT
 
-写适用范围内的总体光源、方向、软硬、明暗关系与光照氛围，具体变化进入 THE SHOT 中对应的时间段。连续空间沿用相容的光照逻辑，沿用已确认的照明方案，不默认套用参考项目的极夜、自然光限定或低曝光。有风格参考图时，只补具体光源、剧情变化等有独立作用的控制，避免重述图片已表达的光色效果。
+写适用范围内的总体光源、方向、软硬、明暗关系与光照氛围，具体变化进入 THE SHOT 中对应的时间段。连续空间沿用相容的光照逻辑，沿用已确认的照明方案。有风格参考图时，只补具体光源、剧情变化等有独立作用的控制，避免重述图片已表达的光色效果。
 
 ## AUDIO
 
@@ -142,7 +148,7 @@ CAMERA 写适用范围内的总体摄影方案，按需包括：
 
 NEGATIVE 位于全文最后，只放物件、画面瑕疵和成像外观的排除：默认的禁字幕与叠加文字、需要排除的镜头眩光，以及当前镜头具体需要排除的对象和画面结果。动作、姿态和行为的排除写成正面状态放在对应时间段，见[提示词写作规则](prompt-writing-rules.md)。
 
-不固定套用通用禁项，不堆砌脱离当前镜头的负面词，也不为简短删掉必要内容。修订旧稿时把原禁项按此职责迁移，保留其对象、条件与适用镜头。参考材料中的完整负面段落不能直接成为所有场景的固定规则。
+不固定套用通用禁项，不堆砌脱离当前镜头的负面词，也不为简短删掉必要内容。修订旧稿时把原禁项按此职责迁移，保留其对象、条件与适用镜头。
 
 ## 画面文字
 

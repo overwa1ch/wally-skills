@@ -1,16 +1,10 @@
 # Elastic Style Extraction Templates
 
-Select one smallest matching artifact. Within it, preserve the exact field labels below, keep populated fields in listed relative order, and delete every field, subsection, list, or JSON key that has no evidence or current task value. Do not translate, rename, bold, or replace labels, and do not invent extra headings. Never output an empty placeholder, a standalone `无` or `不适用` value, or filler guessed only to complete the structure.
-
-Keep one fact in one owning field. Use `Uncertainties` only when evidence limits materially affect the answer. Return only the selected artifact without a preface or appendix; do not flatten it into free prose.
-
-For every canonical or supporting established term that affects the result, give a direct source URL or a precise offline source note, explain its direct relevance, and state match strength. When lookup is unavailable or sources are insufficient, do not confirm the term from memory. Use `Canonical match: none confirmed` in `Style Lookup Result`, or the matching canonical-status field in another selected artifact, and disclose the evidence limit in `Uncertainties`.
+Follow all Stage 0 citation, non-canonical disclosure, exact-label, omission, and fillable-placeholder rules in [SKILL.md](../SKILL.md). Read only the single section matching the requested artifact; preserve exact English field labels and listed relative order, write values in the user's language, omit unsupported fields/containers (preserving placeholders only when a reusable fillable template is explicitly requested), and return only the selected artifact.
 
 ## Style Lookup Result
 
-Use for a style-name, classification, or established-term query without full system extraction.
-
-Begin with `Query:` and use only the populated labels from this block exactly as written.
+Use for a style-name, classification, or established-term query without full system extraction. Begin with `Query:`.
 
 ```text
 Query:
@@ -26,11 +20,11 @@ Working description (non-canonical):
 Uncertainties:
 ```
 
-When no exact term is confirmed, `Canonical match: none confirmed` is a substantive result, not an empty value. Include closest sourced terms when available. Use `Working description (non-canonical)` only for unmatched wording that helps the user; never promote it to an established style.
+When no exact term is confirmed, `Canonical match: none confirmed` is a substantive result, not an empty value; include closest sourced terms when available and use `Working description (non-canonical)` only for helpful unmatched wording.
 
 ## Analysis Card
 
-Use for a complete evidence-backed extraction. Omit whole sections that do not carry distinct information.
+Use for a complete evidence-backed extraction. Omit whole sections that carry no distinct information. For `Canonical status:`, use `established | composite | no_confirmed_exact_match`. Under `Established-style lookup:`, repeat the four term lines (`Candidate term` through `Match strength`) once per canonical or supporting established term when composite.
 
 ```text
 Style name:
@@ -39,6 +33,7 @@ Canonical status:
 Established-style lookup:
 - Candidate term:
 - Source:
+- Direct relevance:
 - Match strength:
 - Rejected near-match:
 Classification:
@@ -80,7 +75,7 @@ Evidence strength:
 Uncertainties:
 ```
 
-Use either `Style name` or `Working description (non-canonical)` according to the lookup result. The top-level `Evidence strength` block is the only owner of evidence confidence. Do not repeat Keep/Avoid rules inside the Stage 3 blocks.
+Use either `Style name` or `Working description (non-canonical)` according to the lookup result. `Evidence strength` is the sole owner of evidence confidence. Do not repeat `Keep`/`Avoid` rules inside Stage 3 blocks.
 
 ## Three-Stage Brief
 
@@ -102,11 +97,11 @@ System building:
 Uncertainties:
 ```
 
-If only one stage has substantive content, output only that stage. If one sample limits purification, disclose that under `Uncertainties`; do not invent cross-sample evidence.
+Output only stages with substantive content. If a single sample limits purification or lookup is unavailable, disclose that under `Uncertainties` without inventing extra headings.
 
 ## Reusable JSON Prompt
 
-Use for a reusable style-layer generation template. Keep valid JSON and preserve the relative key order below, but omit every irrelevant key and empty container. Placeholder values are allowed only when the user requests a reusable template whose purpose is to be filled later. Copy `subject`, `scene`, and `camera` from user-provided material or leave fillable placeholders; do not author missing story action, production design, shot design, camera setup, or camera movement. Repeated style evidence may populate `composition` and style-rule fields, but it does not authorize filling those three protected keys.
+Use for a reusable style-layer generation template. Keep valid JSON, preserve listed key order, and omit irrelevant keys and empty containers (placeholder values are allowed only when the user explicitly requests a fillable template). Protected keys: copy `subject`, `scene`, and `camera` only from user-provided material or leave fillable placeholders—never author missing story action, production design, shot design, camera setup, or camera movement. Repeated composition evidence may populate `composition` and `style_rules.keep`; repeated camera or lens tendencies belong in `style_rules.keep`, never in `camera`.
 
 ```json
 {
@@ -114,6 +109,8 @@ Use for a reusable style-layer generation template. Keep valid JSON and preserve
     "canonical_status": "<established | composite | no_confirmed_exact_match>",
     "parent_style": "<documented style or movement>",
     "supporting_styles": ["<documented style, genre, or aesthetic>"],
+    "medium_or_genre": "<documented medium or genre>",
+    "working_description_non_canonical": "<unmatched working wording only when no exact canonical match>",
     "descriptive_modifiers": ["<visible trait, not a claimed style name>"],
     "sources": [
       {
@@ -138,9 +135,9 @@ Use for a reusable style-layer generation template. Keep valid JSON and preserve
   },
   "color_palette": ["#HEX1", "#HEX2", "#HEX3"],
   "materials": "<surface qualities, grain, reflections, roughness>",
-  "environment_language": "<architecture, props, cultural or brand cues>",
+  "environment_language": "<repeated architectural, prop, or cultural/brand design language only>",
   "style_rules": {
-    "keep": ["<stable repeated choice>"],
+    "keep": ["<stable repeated choice, including repeated camera/lens tendencies>"],
     "avoid": ["<excluded trait or model default>"]
   },
   "rendering": "<finish, texture, fidelity, sharpness>",
@@ -149,7 +146,7 @@ Use for a reusable style-layer generation template. Keep valid JSON and preserve
 }
 ```
 
-When the user specifies a different schema, preserve that schema and apply the same omission rule. Do not wrap it in an additional Analysis Card.
+When the user specifies a different schema, preserve that schema and apply the same omission rule without wrapping it in an Analysis Card.
 
 ## Transfer Validation
 
@@ -166,17 +163,4 @@ Corrections if it drifts:
 Uncertainties:
 ```
 
-Output only fields supported by the proposed or observed test. Do not claim an observed result before a generated sample exists.
-
-## Common failure modes
-
-- Inventing a polished-sounding style name before checking established vocabularies.
-- Treating a descriptive phrase, `-ism`, `-core`, or hybrid label as established without sources.
-- Forcing one label when a combination of existing styles is more accurate.
-- Calling a near-match canonical while ignoring defining features it lacks.
-- Copying subject matter instead of extracting repeatable choices.
-- Using one image as proof of a whole style.
-- Keeping abstract adjectives without translating them into visible controls.
-- Duplicating the same rule across multiple fields or artifacts.
-- Filling every template field despite missing evidence.
-- Over-constraining every dimension and removing useful variation.
+Output only fields supported by the proposed or observed test. Do not claim an observed result before a generated sample exists; disclose lookup or evidence limits in `Uncertainties`.

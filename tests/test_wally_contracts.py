@@ -2,9 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from pathlib import Path
 import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
 import unittest
+import zlib
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -30,7 +38,7 @@ class SkillContractTests(unittest.TestCase):
         for pattern in (
             r"(?:概念超短片.{0,40}1\s*[-–]\s*3\s*分钟|1\s*[-–]\s*3\s*分钟.{0,40}概念超短片)",
             r"(?:叙事短片.{0,40}5\s*[-–]\s*10\s*分钟|5\s*[-–]\s*10\s*分钟.{0,40}叙事短片)",
-            r"(?:长片.{0,20}90\s*分钟|90\s*分钟.{0,20}长片)",
+            r"(?:长片.{0,20}90(?:\s*[-–]\s*100)?\s*分钟|90(?:\s*[-–]\s*100)?\s*分钟.{0,20}长片)",
             r"(?:剧集.{0,40}(?:连续剧|多集内容)|多集剧集)",
         ):
             self.assertRegex(skill, pattern)
@@ -105,47 +113,47 @@ class SkillContractTests(unittest.TestCase):
             "用户要求改写时",
             "可直接替换的改写稿",
             "不回滚范围外已通过的决定",
-            "只保留用户本轮范围内的适用项",
+            "定向任务只检本轮范围及必要上下文",
             "该步未全部完成时",
         ):
             self.assertIn(phrase, short)
 
         series = self.read("wally-screenplay-writer/references/format-series.md")
         for heading in (
-            "### 阶段 A：季度规划",
-            "### 阶段 B：分集大纲",
-            "### 阶段 C：逐集剧本（通用八步流程）",
+            "## 阶段 A：季度规划",
+            "## 阶段 B：分集大纲",
+            "## 阶段 C：逐集剧本（通用八步流程）",
         ):
             self.assertIn(heading, series)
         self.assertIn("配置不是独立审批阶段", series)
-        self.assertIn("以下内容只增加剧集单集要求，不替换基础交付", series)
+        self.assertIn("逐集进入 [开发细则](development-workflow.md) 的八步基础交付合同，并叠加以下剧集单集要求", series)
         for phrase in (
-            "第二步的单集梗概来自阶段 B",
-            "第四步的前史与世界观来自阶段 A",
-            "引用并确认对应既有产物即满足八步基础交付",
-            "不扩成整集或全季审计",
-            "整集场景全部通过后才进入第八步",
+            "引用并确认阶段 B 中本集 Logline 与结构概要",
+            "引用并确认阶段 A 前史",
+            "步骤 2 与步骤 4 默认直接引用并确认阶段 B／阶段 A 既有产物",
+            "定向任务只检本轮范围与必要连续性",
+            "分步开发中每约 6 场可为一交付批次",
         ):
             self.assertIn(phrase, series)
 
         feature = self.read("wally-screenplay-writer/references/format-feature.md")
-        self.assertIn("不要求读取短片格式来补全输出", feature)
-        self.assertIn("不扩成全片审计", feature)
-        self.assertIn("全部 Sequence 通过后才进入第八步", feature)
+        self.assertNotIn("format-short.md", feature)
+        self.assertIn("定向对白、旁白、场景或结构任务只执行本轮范围及必要上下文中的适用项", feature)
+        self.assertIn("全部通过后再进第八步", feature)
 
         concept = self.read("wally-screenplay-writer/references/format-ultrashort.md")
-        what_if_workflow = concept.split("## What-If工作流", 1)[-1].split("# Part B", 1)[0]
+        what_if_workflow = concept.split("## What-If工作流", 1)[-1].split("## Part B", 1)[0]
         concept_steps = tuple(
-            re.findall(r"(?m)^### 第[一二三]步：(.+)$", what_if_workflow)
+            re.findall(r"(?m)^### What-If 第[一二三]步：(.+)$", what_if_workflow)
         )
         self.assertEqual(concept_steps, ("概念锻造", "结构与视听设计", "全片剧本"))
-        how_to_workflow = concept.split("## How-to-Tell工作流", 1)[-1].split("# Part C", 1)[0]
+        how_to_workflow = concept.split("## How-to-Tell工作流", 1)[-1].split("## Part C", 1)[0]
         how_to_steps = tuple(
-            re.findall(r"(?m)^### 第[一二三]步：(.+)$", how_to_workflow)
+            re.findall(r"(?m)^### How-to-Tell 第[一二三]步：(.+)$", how_to_workflow)
         )
         self.assertEqual(how_to_steps, ("形式发现", "结构与视听设计", "全片剧本"))
-        self.assertIn("不套用 What-If 的 A-E 结构", how_to_workflow)
-        self.assertIn("不强制设置 What-If 式翻转", how_to_workflow)
+        self.assertIn("不套用 What-If 的 A–E 结构", how_to_workflow)
+        self.assertIn("不强制设 What-If 式翻转", how_to_workflow)
         self.assertIn(
             "所有“3分钟”与“1-3分钟”检查均改用作品定义中的真实目标时长",
             concept,
@@ -189,8 +197,8 @@ class SkillContractTests(unittest.TestCase):
             "无需完整格式路由的独立定向对白",
         ):
             self.assertIn(phrase, skill)
-        core = self.read("wally-screenplay-writer/references/core-methodology.md")
-        self.assertIn("这不是内容审批或正式锁定", core)
+        checkpoints = self.read("wally-screenplay-writer/references/memory-checkpoints.md")
+        self.assertIn("并非内容审批或锁定", checkpoints)
 
         self.assertIn("## 作品定义", skill)
         for field in (
@@ -244,13 +252,13 @@ class SkillContractTests(unittest.TestCase):
             path.read_text(encoding="utf-8")
             for path in sorted((REPO / "wally-storyboard-designer").rglob("*.md"))
         )
-        for phrase in ("scene-divided", "tables", "images", "partial", "conflicting"):
+        for phrase in ("分场剧本", "表格", "图片", "局部产物", "冲突草稿"):
             self.assertIn(phrase, skill)
         for phrase in (
-            "Use explicit source scenes.",
-            "Show only the initial state.",
-            "Include only active interaction content.",
-            "Preserve true top-down geometry.",
+            "严格使用显式源场景。",
+            "只呈现初始状态。",
+            "仅包含有效交互元素与必要空间锚点。",
+            "保持真实俯视几何与朝向。",
         ):
             self.assertIn(phrase, svg)
         self.assertNotIn("READY_FOR_FIXED_STORYBOARD_PROMPT", tree)
@@ -258,17 +266,27 @@ class SkillContractTests(unittest.TestCase):
         self.assertIsNone(
             re.search(r"(?i)full[- ]chain|WAITING_FOR_|## Output gates", tree)
         )
-        self.assertIn("Provide on-demand storyboard-domain functions", skill)
+        self.assertIn("分镜脚本、白模视频、场景布局与提示词检查可分别取用", skill)
+        self.assertIn("wally-storyboard-designer@2026-10-24-v4.1-on-demand-tools", skill)
+        self.assertIn("scene layout", self.read("wally-storyboard-designer/agents/openai.yaml"))
+        for forbidden_sb in (
+            "测试层",
+            "wally-" + "action-designer",
+            "/Applications" + "/Blender",
+            "即梦",
+            "wally-helper",
+        ):
+            self.assertNotIn(forbidden_sb, tree)
         director_contract = self.read(
             "wally-storyboard-designer/references/director-script-output-contract.md"
         )
         self.assertIn(
-            "Copy the source screenplay's `## 作品定义` block verbatim",
+            "当源剧本包含 `## 作品定义` 区块时，将其逐字复制到完整分镜脚本中",
             director_contract,
         )
         self.assertIn("## 作品定义", director_contract)
-        self.assertIn("## Targeted Revision", director_contract)
-        self.assertIn("## Shot format", director_contract)
+        self.assertIn("## 定向修订", director_contract)
+        self.assertIn("## 镜头格式", director_contract)
         self.assertIn("## 画面内容合同", director_contract)
         self.assertIn(
             "默认只写一个主要主体和一个核心可见动作或状态",
@@ -313,7 +331,7 @@ class SkillContractTests(unittest.TestCase):
         helper = self.read("wally-helper/SKILL.md")
         workflow = self.read("wally-helper/references/workflow-guide.md")
         self.assertIn(
-            "wally-helper@2026-11-09-v4.7-single-scene-assets",
+            "wally-helper@2026-11-29-v4.8-sound-designer",
             helper,
         )
         self.assertIn(
@@ -333,14 +351,106 @@ class SkillContractTests(unittest.TestCase):
     def test_prop_state_contract(self) -> None:
         state = self.read("wally-asset-designer/types/pxx-state.md")
         labels = (
-            "**基础道具参考**", "**目标状态**", "**状态变化**",
+            "**参考绑定**", "**目标状态**", "**状态变化**",
             "**保持不变**", "**材质与物理表现**",
         )
         positions = [state.index(label) for label in labels]
         self.assertEqual(positions, sorted(positions))
         self.assertIn("缺图时指出缺失并停止", state)
-        self.assertIn("只有用户明确要求草案", state)
+        self.assertIn("仅在用户明确要求草案", state)
         self.assertIn("画面只呈现一个目标状态", state)
+        self.assertIn("每个目标状态单做一张主视图", state)
+
+    def test_asset_v316_layout_boards_and_ids(self) -> None:
+        asset_root = REPO / "wally-asset-designer"
+        self.assertFalse((asset_root / "templates/dynamic-character-reference-10s 2.txt").exists())
+        for empty_dir in ("examples", "scripts", "tests"):
+            self.assertFalse((asset_root / empty_dir).exists(), empty_dir)
+
+        for board in ("assets/cxx-layout-board.png", "assets/pxx-layout-board.png"):
+            data = (asset_root / board).read_bytes()
+            self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", board)
+            pos = 8
+            dims = None
+            while pos < len(data):
+                length = struct.unpack(">I", data[pos : pos + 4])[0]
+                ctype = data[pos + 4 : pos + 8]
+                chunk = data[pos + 8 : pos + 8 + length]
+                crc = struct.unpack(">I", data[pos + 8 + length : pos + 12 + length])[0]
+                self.assertEqual(zlib.crc32(ctype + chunk) & 0xFFFFFFFF, crc, f"{board} {ctype}")
+                if ctype == b"IHDR":
+                    dims = struct.unpack(">II", chunk[:8])
+                pos += 12 + length
+            self.assertEqual(dims, (1600, 900), board)
+
+        cxx_svg = self.read("wally-asset-designer/assets/cxx-layout-board.svg")
+        self.assertIn("xmlns:xlink=", cxx_svg)
+        self.assertIn("xlink:href=", cxx_svg)
+        self.assertIn("references/codex-image-generation.md", cxx_svg)
+
+        pxx_svg = self.read("wally-asset-designer/assets/pxx-layout-board.svg")
+        self.assertIn("references/codex-image-generation.md", pxx_svg)
+
+        skill = self.read("wally-asset-designer/SKILL.md")
+        contracts = self.read("wally-asset-designer/references/contracts.md")
+        exec_doc = self.read("wally-asset-designer/references/codex-image-generation.md")
+        sxx = self.read("wally-asset-designer/types/sxx.md")
+        for token in ("Cxx-ref", "WBxx"):
+            self.assertIn(token, skill)
+            self.assertIn(token, contracts)
+        self.assertIn("<AssetID>_r<轮次>_v<版本>.<ext>", exec_doc)
+        self.assertIn("NEGATIVE", sxx)
+        self.assertIn("color", sxx)
+
+    def test_three_split_action_skills_and_sync_invariants(self) -> None:
+        for split_dir in ("wally-camera-designer", "wally-performance-designer", "higgsfield-fight-scene"):
+            self.assertTrue((REPO / split_dir).is_dir(), split_dir)
+        self.assertFalse((REPO / ("wally-" + "action-designer")).exists())
+
+        camera_skill = self.read("wally-camera-designer/SKILL.md")
+        for token in ("作品定义", "wally-storyboard-designer", "wally-sound-designer", "白模预演视频"):
+            self.assertIn(token, camera_skill)
+
+        perf_skill = self.read("wally-performance-designer/SKILL.md")
+        self.assertIn("作品定义", perf_skill)
+
+        troubleshooting = self.read("wally-camera-designer/references/camera-troubleshooting.md")
+        self.assertNotIn("对应视角素材", troubleshooting)
+        self.assertIn("裁坏帧 → 后期修 → 改稿重拍且保留旧版", troubleshooting)
+        self.assertIn("wally-asset-designer", troubleshooting)
+
+        review = self.read("wally-camera-designer/references/review.md")
+        self.assertIn("裁坏帧 → 后期修 → 改稿重拍且保留旧版", review)
+
+        contract = self.read("wally-camera-designer/references/contract.md")
+        self.assertIn("**按需与零预设原则**", contract)
+        self.assertIn("WBxx", contract)
+        self.assertIn("THE SHOT（本镜质感与反应）", contract)
+        self.assertIn("仅在剧情或用户明确要求时写入", contract)
+        for deprecated in ("MEGA-REAL", "NOBODY can tell", "colour negative", "不写汗液、汗湿描写"):
+            self.assertNotIn(deprecated, contract)
+
+        fight_skill = self.read("higgsfield-fight-scene/SKILL.md")
+        self.assertIn("higgsfield-fight-scene@2026-10-30-v2.4-project-entry", fight_skill)
+        manifest = json.loads(self.read("higgsfield-fight-scene/source-manifest.json"))
+        self.assertEqual(len(manifest["source_files_sha256"]), 56)
+
+        synced_groups = {
+            "references/granularity.md": ("wally-camera-designer", "wally-performance-designer"),
+            "references/spoken-line.md": ("wally-camera-designer", "wally-performance-designer"),
+            "references/prompt-writing-rules.md": (
+                "wally-camera-designer",
+                "wally-performance-designer",
+                "wally-asset-designer",
+                "higgsfield-fight-scene",
+            ),
+        }
+        for rel, owners in synced_groups.items():
+            hashes = {
+                hashlib.sha256((REPO / owner / rel).read_bytes()).hexdigest()
+                for owner in owners
+            }
+            self.assertEqual(len(hashes), 1, f"{rel} out of sync across {owners}")
 
     def test_visual_evidence_owner_sources_and_json_boundaries(self) -> None:
         skill = self.read("wally-visual-style-extractor/SKILL.md")
@@ -348,12 +458,22 @@ class SkillContractTests(unittest.TestCase):
             "wally-visual-style-extractor/references/style-extraction-templates.md"
         )
         for phrase in (
-            "Do not design static-asset identities",
-            "Do not design a shot sequence",
-            "dialogue, or audio",
-            "final image-to-video or text-to-video prompts",
+            "static assets",
+            "shot sequences",
+            "dialogue, audio",
+            "final image/video prompts",
         ):
             self.assertIn(phrase, skill)
+        for present in (
+            "wally-camera-designer",
+            "wally-performance-designer",
+            "higgsfield-fight-scene",
+            "wally-sound-designer",
+            "THE SHOT:",
+        ):
+            self.assertIn(present, skill)
+        for forbidden_vs in ("wally-" + "action-designer", "HYPER-REAL CAPTURE", "Director-General Hub"):
+            self.assertNotIn(forbidden_vs, skill)
         analysis = templates.split("## Analysis Card", 1)[1].split("## Three-Stage Brief", 1)[0]
         block = re.findall(r"```text\n(.*?)```", analysis, re.DOTALL)[0]
         self.assertEqual(len(re.findall(r"(?m)^Evidence strength:\s*$", block)), 1)
@@ -362,6 +482,101 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn('"camera": "<user-supplied camera value, or reusable placeholder>"', templates)
         self.assertNotIn("repeated style tendency", templates)
 
+    def test_sound_designer_entry_assets_and_helper_route(self) -> None:
+        skill = self.read("wally-sound-designer/SKILL.md")
+        transition = self.read("wally-sound-designer/references/music-transition.md")
+        policy = self.read("wally-sound-designer/agents/openai.yaml")
+        helper = self.read("wally-helper/SKILL.md")
+        workflow = self.read("wally-helper/references/workflow-guide.md")
+        compat = self.read("wally-helper/references/artifact-compatibility.md")
+        self.assertIn("wally-sound-designer@2026-11-29-v1.0-post-sfx-transition", skill)
+        self.assertIn("wally-camera-designer", skill)
+        self.assertIn("allow_implicit_invocation: false", policy)
+        self.assertTrue((REPO / "wally-sound-designer/scripts/render_transition.py").is_file())
+        for asset in (
+            "01_Riser.flac",
+            "02_Gate_Hit.flac",
+            "03_Short_Tail.flac",
+            "04_Windy_Swish.flac",
+            "05_Wind_Chimes.flac",
+            "SOURCES.md",
+        ):
+            self.assertTrue((REPO / "wally-sound-designer/assets/music-transition" / asset).is_file(), asset)
+        for leak in ("Skill " + "Library", "skill-" + "library", "skill_" + "root", "`" + "sound" + "`"):
+            self.assertNotIn(leak, skill)
+            self.assertNotIn(leak, transition)
+        self.assertIsNone(re.search(r"(?<!wally-)" + "sound" + r"-design\b", skill + "\n" + transition))
+        self.assertIn("wally-sound-designer", helper)
+        self.assertIn("### wally-sound-designer", workflow)
+        self.assertIn("wally-sound-designer", compat)
+
+    def test_render_transition_cli_and_smoke_render(self) -> None:
+        script = REPO / "wally-sound-designer/scripts/render_transition.py"
+        help_proc = subprocess.run(
+            [sys.executable, "-B", str(script), "--help"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(help_proc.returncode, 0, help_proc.stderr)
+        self.assertIn("--cut", help_proc.stdout)
+        self.assertIn("--beat", help_proc.stdout)
+
+        conflict_proc = subprocess.run(
+            [sys.executable, "-B", str(script), "--cut", "2.7", "--beat", "2.7", "--output-dir", "unused"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(conflict_proc.returncode, 0)
+
+        if shutil.which("ffmpeg") is None:
+            self.skipTest("ffmpeg is not installed in PATH")
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_dir = Path(tmpdir) / "beat-out"
+            render_proc = subprocess.run(
+                [
+                    sys.executable,
+                    "-B",
+                    str(script),
+                    "--beat",
+                    "2.7",
+                    "--duration",
+                    "6",
+                    "--omit",
+                    "hit",
+                    "--output-dir",
+                    str(out_dir),
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(render_proc.returncode, 0, render_proc.stderr)
+            wav_path = out_dir / "transition-fx.wav"
+            meta_path = out_dir / "transition.json"
+            self.assertTrue(wav_path.is_file())
+            self.assertGreater(wav_path.stat().st_size, 44)
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            self.assertEqual(meta["beat_anchor_sec"], 2.7)
+            self.assertEqual(meta["layers"], ["riser", "tail", "wind", "chimes"])
+
+    def test_public_safety_no_personal_leaks(self) -> None:
+        proc = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(REPO / "scripts/validate_wally_skills.py"),
+                "--skills-root",
+                str(REPO),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("PASS: 10 Wally skills healthy", proc.stdout)
 
 
 if __name__ == "__main__":

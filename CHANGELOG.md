@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-29
+
+- 新增 `wally-sound-designer` V1.0：纳入后期剪辑与动效音效设计模块（点位表、选声试配、同期声错位修复、两段配乐衔接与强弱拍转场，附 `scripts/render_transition.py` 与 5 条 Freesound CC0 预设音频层）。同步升级 Helper 至 V4.8 登记新模块与后期音效路由，补全 `README.md`、`THIRD_PARTY_NOTICES.md`、健康检查与合同测试。
+- 同步公开安全版本的功能梳理、结构精简与一致性修正（保留上游 Camera / Performance / Fight 三拆结构并剥离本地工具、路径与私人调度逻辑）：
+  - 前期模块：`story-idea-generator` V1.2 统一版本前缀并精简模板与示例；`wally-screenplay-writer` V2.4 拆出 `ideation-toolkit.md`、`cross-format-borrowing.md` 与 `memory-checkpoints.md`，补齐承接万字纲与超短片/剧集合同修正；`wally-storyboard-designer` V4.1 明确本地 3D 白模预演归属（`D-02`）、`D-05` 直出初稿、`## 作品定义` 承接与镜头内容合同，并清理冗余目录；`wally-visual-style-extractor` V1.7 规范证据字段并对齐三拆下游交接。
+  - 资产与制作模块：`wally-asset-designer` V3.16 同步五类模板精简骨架、补充 `assets/cxx-layout-board.png` 与 `assets/pxx-layout-board.png`（`1600×900`）及 SVG `xlink:href`、统一 `<AssetID>_r<轮次>_v<版本>.<ext>` 归档，保留公开 `codex-image-generation.md` 与共用 `prompt-writing-rules.md`，移除重复草案文件与空目录；`wally-camera-designer` V1.5 与 `wally-performance-designer` V1.0 同步 `D-02`/`D-06`/`D-07`/`D-08`/`SA-11`–`SA-14`/`E-06` 与 `wally-sound-designer` 边界（保持 `granularity.md` 双份字节一致及 `higgsfield-fight-scene` 56 份源文件冻结哈希不变）；`wally-sound-designer` 清理本地环境路径与私人库引用；`wally-helper` V4.8 同步白模分工、`I-12` 资产摘要、提示词四规则与跨产物映射。
+  - 工程护栏：`scripts/validate_wally_skills.py` 与 `tests/test_wally_contracts.py` 纳入 `higgsfield-fight-scene` V2.4 构成十项模块校验，加固 GFM `#anchor` 与根文档链接检查、扩展公开安全词表扫描，并新增三拆动作技能、Asset V3.16 布局板及 `render_transition.py` CLI 烟雾测试。
+
 ## 2026-11-28
 
 - Asset V3.16 升级 Cxx 基础角色三视图版式与布局底板：左栏保持颈部裁切的无头正面全身（颈上留纯净中性灰背景），中栏改为严格 0° 正背对镜头的带头纯背面全身以传达头身比、头肩比与后脑／冠帽结构，右栏保持大幅面部与正面细节特写；左中两栏保持同尺度且脚底与肩线／领口双对齐，减少多视图面部重复并补齐比例与后脑信息。同步更新 `assets/cxx-layout-board.svg`、`types/cxx.md`、`references/contracts.md`、`types/dynamic-character-video.md`、`README.md` 与版本校验，并通过 Lib Image 2.6 Pro 与 Seedream 5.5 双模型代表角色对比验证。

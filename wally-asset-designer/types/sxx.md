@@ -1,19 +1,14 @@
 # Sxx 地点参考（location_reference）
 
-一份 `Sxx location_reference` 呈现一个地点的可复用场景参考图。起草前读[共用生产提示词契约](../references/contracts.md)。版本数量与交付沿用 [SKILL.md](../SKILL.md#图片版本与交付)。
+呈现一个地点的可复用场景参考图。起草前读[共用契约](../references/contracts.md)，版本与交付沿用 [SKILL.md](../SKILL.md#图片版本与交付)。
 
-以 Higgsfield 场景提示词的组织方式为主：场景正文后依次写 CAMERA、LIGHTING、COLOR、STYLE，末尾保留空场、画幅与 NEGATIVE。文化信息自然融入场景正文，不单列“文化锚点”字段。
-
-## 填写规则
-
-- 依据已有文字、用户说明与已确认设定填写地点、时代、地域和空间内容。建筑形制、材料、陈设与生活条件相符；来源、提案状态与版本差异留在记录，不进入生成正文。
-- 场景正文写空间形态、主要结构与物件的位置关系，再写具体材质、表面状态和环境细节。只保留当前地点与画面需要的内容，不为填满模板增加物件、痕迹或限制。
-- CAMERA 写当前画面的景别、相机位置、观察高度与角度、前中后景和焦点。LIGHTING 写光源、入光位置、照明方向、衰减、反射及材质在光线下的表现。COLOR 写物体与光的颜色关系；STYLE 写所选媒介与成像特征。
-- 图片类型、画幅、光色与成像方式依据本次要求和已选方向填写；用户和项目都没有指定时，使用下方[未指定时的默认](#未指定时的默认)。不预设统一的景深或环境状态。不适用的槽位直接省略，不堆叠无关摄影术语。
-- 参考图为可选输入，按实际附件用途明确绑定；没有参考图时，直接依据文字设定填写。已有参考承载的描述按共用契约压缩，只补本次需要的要求，不预设存在风格或场景参考图。
-- NEGATIVE 放在末尾，只写当前场景确需排除的对象、状态或成像结果，不使用固定清单，不用负面词抵消正文矛盾。
+- 文化与生活条件自然融入场景正文，不单列“文化锚点”；来源、提案与版本差异留在记录。
+- 有参考图时在开头明确绑定并压缩重复描写；不为填满模板硬加物件，不适用槽位直接省略；未指定画幅与成像时见[未指定时的默认](#未指定时的默认)。
+- `NEGATIVE` 放末尾，只排除当次真实风险，不用固定清单或抵消正文矛盾。
 
 ## 输出模板（不加序号，省略不适用项）
+
+[可选参考绑定：有场景或风格参考图时写明实际附件标识及用途；无参考图时省略本行]
 
 一张[图片类型]，[景别]呈现[地域、时代、具体地点与时段]，整体气氛为[本次需要的画面氛围]。
 
@@ -50,23 +45,16 @@
 
 ## 未指定时的默认
 
-用户和项目都没有指定画幅与成像方式时，画幅写 2.39:1，STYLE 使用：
+未指定画幅与成像方式时，画幅写 `2.39:1`（用户指定、项目已有风格或风格参考图优先），`STYLE` 使用：
 
 ```text
-Shot on real 35mm film, [tungsten-balanced 500-speed / daylight-balanced 250-speed] colour negative film grain; anamorphic [24/35/40]mm lens with gentle highlight bloom; natural true-to-life color; gritty documentary film realism, indistinguishable from a real photograph, absolutely no CGI or render look.
+Shot on real 35mm film, [tungsten-balanced 500-speed / daylight-balanced 250-speed] color negative film grain; anamorphic [24/35/40]mm lens with gentle highlight bloom; natural true-to-life color; gritty documentary film realism, indistinguishable from a real photograph.
 ```
 
-- 胶片：夜景、室内、黄昏或钨丝灯选 tungsten-balanced 500-speed，日光或阴天选 daylight-balanced 250-speed。
-- 焦段：地点或建立空间用 24mm，带主体或空间层次用 35mm，狭窄室内、街道或车内用 40mm。
-- 默认不写镜头光条，避免光条随场景图带进后续视频。
+- 胶片：夜景／室内／黄昏／钨丝灯选 `tungsten-balanced 500-speed`；日光／阴天选 `daylight-balanced 250-speed`。
+- 焦段：建立空间 `24mm`，带主体／层次 `35mm`，狭窄室内／街道／车内 `40mm`。默认不写镜头光条，避免带入视频。
+- 默认 `NEGATIVE`：将 `CGI look, 3D render look` 写入末尾 `NEGATIVE`，不写入 `STYLE`。
 
-默认只用于没有方向的时候。用户指定、项目已在使用的风格或风格参考图优先。
+## 核对要点
 
-## 核对与人工审查
-
-- 提交前核对正文、CAMERA、LIGHTING、COLOR、STYLE 与末尾要求的分工及顺序；文化信息已落到场景内容，画幅已填入具体值，实际使用的参考已绑定，负面项与正文一致。
-- 图片的空间、材质、光色、风格及可用性由人审查。Agent 只核对文本、文件关联与执行状态，不自行审图、评分或把未选候选记作已采用。
-
-## 来源与历史
-
-组织方式参考 [Higgsfield 电影短片工作流](https://higgsfield.ai/zh/@adilinthewildtempo/blogs/make-a-cinematic-ai-short-film-with-higgsfield-the-workflow)中的场景提示词，已改为通用槽位。旧六字段范例仅保留为历史材料，不作为当前起草模板，不默认加载。
+确认正文与 `CAMERA`/`LIGHTING`/`COLOR`/`STYLE`/`NEGATIVE` 分工顺序、文化信息融入正文、画幅为确值、实际参考已绑定、负面项不与正文冲突。

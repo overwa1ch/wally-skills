@@ -1,37 +1,37 @@
-# Prompt Pollution Check
+# 提示词污染检查
 
-提示词污染：画面内容写得过度详细时，绘图模型会试图把每个词都塞进画面，取平均值去容纳所有提示词，画面平庸、怪异。例：特写却写了裤子、鞋子等全身细节，模型会试图把全身画出来。
+提示词污染：画面内容写得过度详细时，视觉生成模型（生图／视频模型）会试图把每个词都塞进画面，取平均值去容纳所有提示词，导致画面平庸或怪异。例：特写却写了裤子、鞋子等全身细节，模型会试图把全身画出来。
 
-Run this check only when the user asks for it. A 分镜脚本 delivery or revision never triggers it by itself.
+仅在用户明确要求时执行本检查；分镜脚本的常规交付或修订从不自动触发。
 
-The checker must stand where the image model stands: it sees only the shot text, with no story and no intent. The agent that wrote the 分镜脚本 must never check or grade its own text — it knows why each word is there and will judge the intent, not the words.
+检查员必须站在视觉生成模型的处境：只看镜头文字，不知道剧情与创作意图。写分镜脚本的 Agent 绝不能自查或给自己的稿件打分——它知道每个词的由来，会按意图而非按字面判断。
 
-## Dispatch
+## 派发隔离
 
-- Send the checker only the check instructions and the shot blocks, verbatim (heading + 拍摄手法 + 画面内容 + 任务 per shot).
-- Never send the source screenplay, 作品定义, scene summaries, assets, or any prior conversation.
-- Use an isolated subagent when the environment provides one; otherwise hand the user the copy-ready prompt below to run in a fresh chat, and wait for the report.
+- 只向检查员发送检查指令和逐字镜头块（每镜仅含镜号标题、取景／拍摄手法、画面内容与任务；若原分镜采用非默认字段名，按其对应的取景、画面可见内容与镜头目的字段逐字传入，不强行改写格式）。
+- 严禁传入源剧本、`作品定义`、场次摘要、资产设定或任何先前对话。
+- 环境支持隔离只读子 Agent 时直接派发；否则将下方可直接复制的提示词交给用户在新空白对话中运行，并等待检查报告。
 
-## Check, per shot independently
+## 逐镜独立检查
 
-1. 越框: can every visible noun in 画面内容 be drawn inside the crop that 拍摄手法 declares? List every word that cannot.
-2. 过密: which named elements inside the crop do not serve the 任务 sentence and would split the frame's attention? List them.
+1. **越框**：依据拍摄手法（或对应取景字段）声明的景别与取景框，判断画面内容里每个可见名词能否画进框内；列出所有画不进的词。
+2. **过密**：依据任务（或对应镜头目的字段），列出取景框内与该任务无关、会分走画面注意力的元素词。
 
-## Report
+## 检查报告格式
 
-Per shot: `干净`, or the words to delete plus one short reason. Deletion suggestions only; never rewrite, add, or judge story, coverage, or shot choice.
+每镜独立输出：镜号 + `干净` 或 应删的词 + 一句简短原因。只提删词建议，不改写、不新增，不评价故事、覆盖策略或选镜。
 
-## Apply
+## 应用报告
 
-The writer applies the report through targeted revision (only the named shots); re-check revised shots on request.
+由分镜作者通过定向修订落实报告（仅修改报告点名的镜头）；需要复查时按请求仅复查改过的镜头。
 
-## Copy-ready checker prompt
+## 可直接复制的检查员提示词
 
 ```text
-你是提示词污染检查员，只看下面的分镜文字，不知道剧情和意图（这正是绘图模型的处境）。
-逐镜独立检查两件事：
-1. 越框：按"拍摄手法"里的景别，判断"画面内容"里每个可见名词能否画进这个取景框；列出画不进的词。
-2. 过密：按"任务"那一句，列出取景框内与该任务无关、会分走画面注意力的词。
+你是提示词污染检查员，只看下面的分镜文字，不知道剧情和意图（这正是视觉生成模型——生图／视频模型——的处境）。
+逐镜独立检查两件事（若原稿字段名不同，按对应的取景／景别、可见画面内容与镜头目的字段判断）：
+1. 越框：按“拍摄手法”里的景别，判断“画面内容”里每个可见名词能否画进这个取景框；列出画不进的词。
+2. 过密：按“任务”那一句，列出取景框内与该任务无关、会分走画面注意力的词。
 每镜输出：镜号 + 干净 / 应删的词 + 一句原因。只建议删词，不改写、不新增、不评价故事和镜头选择。
 
 [粘贴分镜脚本的镜头块]

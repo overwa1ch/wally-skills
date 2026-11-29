@@ -1,47 +1,49 @@
-# Director Script Output Contract
+# 导演脚本输出合同
 
-Principle: 一切为了讲故事，内容是优先级最高的评判标准。Every shot in a 分镜脚本 exists to tell the source scene's story; when judging any shot or whitebox video, content is the first criterion and every other criterion ranks below it. Choose shots by this alone: a shot exists only for a story job the audience needs at that moment.
+原则：一切为了讲故事，内容是优先级最高的评判标准。分镜脚本里的每个镜头都只为讲清源场景的故事而存在；评判任何镜头或白模视频时，内容排在所有其他标准之前。选镜只看一条：观众在这一刻是否需要这个镜头完成一项叙事任务。
 
-Core principle: 如果你不确定，就写得更少，而不是更多。
+核心原则：如果你不确定，就写得更少，而不是更多。
 
 思路：先找关键画面——单纯的画面，对故事最重要的画面，不是符合传统分镜的画面。每个关键画面当成一个镜头写，这就是主镜。找到之后，再去想怎么衔接，第二遍把分镜设计完。
+
 ## 先听用户讲述，再判断主镜
 
 用户先讲述这场戏最想拍的画面。Agent 理解用户的讲述，判断并提炼哪些画面是主镜，再设计衔接。
 
-1. 新设计一场戏时，先问用户：**“这场戏，你最想拍的画面是什么？”** 按场交流，先听用户描述具体画面。
-2. 用户已明确讲过这一场最想拍的画面时，直接依据已有讲述继续。剧本中的动作节点和 Agent 先前生成的主镜标记，不自动替代用户讲述。
-3. 用户尚未讲述时，停在这个问题，等待回答；不单凭剧本先选主镜、先列候选替用户作答或先写完整分镜。
-4. 用户的描述若影响取景而仍不清楚，只追问必要的可见内容；不要求用户先提供景别、机位或专业术语。
-5. Agent 从用户讲述中识别其最想呈现的画面与重点，据此判断哪些画面承担主镜作用。主镜不要求与用户的每句话一一对应，也不将每个动作节点都标成主镜。
-6. 将提炼出的主镜按下方格式写成镜头，再围绕它们补充必要的衔接，保持用户讲述的意图与原剧本事实。
+1. 新设计一场戏时，默认先问用户：**“这场戏，你最想拍的画面是什么？”** 按场交流，先听用户描述具体画面。
+2. 若用户已明确讲过这一场最想拍的画面，或上游材料已明确转交用户的关键画面讲述，直接据此继续。剧本中的动作节点和 Agent 先前生成的主镜标记，不自动替代用户讲述。
+3. 若用户明确要求“直接出分镜”或“按剧本先出初稿”，可直接基于剧本起草初稿，但须明确标出拟定的 `主镜`，供用户审阅与调整。
+4. 除第 2、3 条外，用户尚未讲述时停在这个问题等待回答；不单凭剧本先选主镜、先列候选替用户作答或先写完整分镜。
+5. 用户的描述若影响取景而仍不清楚，只追问必要的可见内容；不要求用户先提供景别、机位或专业术语。
+6. Agent 从用户讲述中识别其最想呈现的画面与重点，据此判断哪些画面承担主镜作用。主镜不要求与用户的每句话一一对应，也不将每个动作节点都标成主镜。
+7. 将提炼出的主镜按下方格式写成镜头，再围绕它们补充必要的衔接，保持用户讲述的意图与原剧本事实。
 
 分镜脚本供用户阅读，并作为白模视频制作与后续表演设计的依据。
 
-## Inherit the work definition
+## 继承作品定义
 
-- Copy the source screenplay's `## 作品定义` block verbatim into every complete 分镜脚本.
-- When the source lacks a definition block, use the explicit decisions already supplied as context. Do not create a mandatory metadata block or infer unsupported classification.
-- Treat work type as upstream story authority. This skill may use `剧情短片`, `广告片`, `纪录片`, `MV或视觉片`, or `剧集内容` to control coverage and shot language, but it may not originate or doctor that choice.
-- For a complete 分镜脚本, surface a missing definition when the difference between advertisement, narrative film, documentary, MV/visual piece, or episodic content would materially change the result. Request the definition from the user or `wally-screenplay-writer`; do not silently guess.
-- Keep definition metadata outside source scene passages and shot blocks. Do not turn labels such as commercial function, genre, or audiovisual position into visible objects, dialogue, or per-shot prompt detail.
+- 当源剧本包含 `## 作品定义` 区块时，将其逐字复制到完整分镜脚本中。
+- 源材料省略或缺少 `## 作品定义` 时，沿用上下文中已明确的决定；不强行补建元数据块，也不自行推断无依据的分类。
+- 作品形态属于上游故事权威（如 `概念超短片`、`叙事短片`、`长片`、`剧集`、`广告片`、`纪录片`、`MV或视觉片` 等，不限于固定枚举）。本 skill 可据此控制覆盖方式与镜头语言，但不得擅自改变或补造该决定。
+- 起草完整分镜脚本时，仅当缺少作品形态定义会实质改变覆盖与镜头设计时，才向用户或 `wally-screenplay-writer` 确认；不默默猜测。
+- 定义元数据留在源场景段落和镜头块之外，不把商业属性、题材类型或视听定位等标签转成画面物件、台词或逐镜提示词细节。
 
-## Shot format
+## 镜头格式
 
-Preserve the fields and format of an existing draft during revision. For a new shot-design draft, the following is an optional writing aid; use only what the requested product needs. Group shots under the original source scene headings, in source order:
+修订已有草稿时保留原稿字段与格式。新建分镜草稿时，下方格式作为可选写作参考，只保留本次交付需要的字段，并按源剧本原场景标题与原顺序分组：
 
 ```text
-分镜XX｜镜头类型：…
+分镜XX｜镜头类型：主镜
 拍摄手法：景别 + 机位 + [按需焦段/光学] + [按需运镜]
 画面内容：[按需前景] + 主体的可见动作或状态 + [按需必要背景]
 任务：一句——该镜头向观众传达什么信息？
 ```
 
-- `镜头类型`: write `主镜` for the key pictures the Agent identifies from the user's account of what they most want to shoot in this scene; connecting shots leave it empty or name a type only when known (道具空镜、状态空镜、插入). Add `｜时长：约Ns` only when the user gives a duration budget.
-- `景别`: shot size (全景 / 中景 / 近景 / 特写) plus its positive visible boundary.
-- `机位`: where the camera is — position, side or angle, height, distance; an off-frame height reference becomes a height.
-- `焦段 / 光学效果`: only when it materially controls the image.
-- `运镜`: only when needed. If no movement is written, the camera is fixed.
+- `镜头类型`：由用户讲述提炼（或按初稿指令拟定）的关键画面写 `主镜`；衔接镜头仅在明确类型时标注（如 `道具空镜`、`状态空镜`、`插入`），无需标注时**直接省略 `｜镜头类型：`**（写为 `分镜XX`），不留空标签。仅当用户提供时长预算时追加 `｜时长：约Ns`。
+- `景别`：景别（如 `远景 / 全景 / 中景 / 中近景 / 近景 / 特写 / 大特写`）及其正向可见边界。
+- `机位`：摄影机的位置、侧向／角度、高度与距离；若以框外高度参照定机位，直接写成机位高度。
+- `焦段 / 光学效果`：仅当实质控制画面效果时写入（含前景虚化等景深控制）。
+- `运镜`：仅按需要写入；未写运镜即默认固定机位。
 
 ## 画面内容合同
 
@@ -51,7 +53,7 @@ Preserve the fields and format of an existing draft during revision. For a new s
 - 前景、背景和道具都不是必填项。只在它们控制构图、参与动作，或承载观众此刻必须获得的信息时写入。
 - 每个名词和身体部位都必须能画进 `拍摄手法` 声明的景别与正向取景边界。不要把框外人物、全身细节、远处物体或未出现的动作带进近景、特写或插入镜头。
 - 只写可被画出的具体对象、位置、动作和状态。把心理、象征、关系解释、剧情意义和镜头理由留在 `任务`；不要为了表现这些抽象意思而发明源材料没有提供的表情、手势或动作。
-- 摄影角度、景别、机位、焦段、光学效果和摄影机运动只写在 `拍摄手法`，不要在 `画面内容` 重复。
+- 摄影角度、景别、机位、焦段、景深／光学效果和摄影机运动只写在 `拍摄手法`，不要在 `画面内容` 重复。
 - 当前景、主体或背景在镜头内发生必要的可见变化时，用最少的起幅、变化和落幅描述写清结果；不要在这里重复摄影机路径。
 - 写正向目标画面，不列“不出现什么”的负面清单。安全限制或排除项留在镜头块之外。
 - 最后做删词测试：删掉任一名词或细节，如果不改变镜头任务、可见动作或构图控制，就删除它。
@@ -65,10 +67,10 @@ Preserve the fields and format of an existing draft during revision. For a new s
 例：
 
 ```text
-画面内容：哥哥的肩膀虚化在左前景；肖志祥位于画面中央，低头拍了一下棉袄内袋。
+画面内容：哥哥的肩膀位于左前景；肖志祥位于画面中央，低头拍了一下棉袄内袋。
 ```
 
-## Targeted Revision
+## 定向修订
 
-- When the user reports what they saw in the whitebox video or names shots to change, revise only the named shots and keep the rest verbatim.
-- Write the change into the shot text; keep reasons in chat or a separate record. The document shows the current target state only.
+- 当用户反馈白模视频中所见问题或点名要改的镜头时，只修订被点名的镜头，其余镜头逐字保留。
+- 改动直接写入镜头正文；修改原因留在对话或单独记录中，正文只呈现当前目标状态。

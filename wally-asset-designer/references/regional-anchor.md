@@ -1,31 +1,17 @@
-# Regional Anchor
+# 地域锚点（regional_anchor）
 
-Use `regional_anchor` to preserve the visible facts shared by assets that belong to one coherent world. It is reusable text, not an image asset.
+保存同一连贯视觉世界共享的可见事实（可复用文字设定，非图片资产）。一个视觉世界维护一份；仅在出现实质不同地理、时代、社会或物质体系时另建。
 
-## Define world truth
+## 提取范围
 
-Derive only supported, generatable facts from the user's materials:
+只写材料支持、可生成的简短可见线索（非剧情梗概、人物小传、抽象主题、旅游意象、臆造品牌或泛高级打磨）：
 
-- region, era, climate, terrain, vegetation, air, and weather;
-- social, class, occupation, and daily-life conditions;
-- architecture, spatial scale, construction, and common materials;
-- clothing, objects, infrastructure, grooming, footwear, and use traces;
-- aging, wear, stains, humidity, dust, and practical-light sources;
-- elements that would be regionally, historically, or socially wrong.
+- 地域、时代、气候、地貌、植被、空气与天气；
+- 社会结构、阶层、职业与日常条件；
+- 建筑形制、空间尺度、构造与常见建材；
+- 服装、器物、基础设施、仪容、鞋靴、使用痕迹、老化／磨损／污渍／尘湿与实用光源；
+- 违背该地域、时代或社会真实性的明确排除项。
 
-Do not turn the anchor into plot summary, biography, abstract theme, tourist imagery, invented brands, or generic prestige polish.
+## 与风格的分工
 
-Use one anchor for each coherent visual world. Create another only when the materials establish a materially different geography, era, society, or material system.
-
-## Draft efficiently
-
-Write concise visible cues, not prompt prose. The anchor defines what can exist and how the world has aged; `style_aesthetic` defines how those facts are represented.
-
-## Prevent conflict with style
-
-- Keep regional materials, culture, climate, and lived condition legible under the chosen aesthetic.
-- Do not let stylization erase the region, clean away required wear, modernize the era, or replace local construction with generic genre imagery.
-- Do not use the anchor to prescribe a photographic or illustration finish that belongs in `style_aesthetic`.
-- If the two directions conflict, identify the exact collision and give compatible alternatives for user confirmation.
-
-Translate only the asset-relevant effects of the supplied anchor into the requested prompt.
+`regional_anchor` 定“存在什么、如何老化”，`style_aesthetic` 定“如何成像呈现”。风格化须保持地域材质、文化、气候与磨损可读，不得洗净必要磨损、将时代现代化或用泛类型片意象替代本地构造；也不在地域锚点中写摄影／插画成像质感。碰撞时指出冲突并给兼容方案交用户确认；起草时只转译与当前资产直接相关的条目。

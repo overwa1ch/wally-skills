@@ -1,43 +1,20 @@
-# Image Prompt Craft
+# 单幅效果图与提示词写作工艺
 
-提示词使用精简、可见、可核对的描述。
+提示词保持精简、可见、可核对。正式资产板式按 `types/<asset>.md` 与[共用契约](contracts.md)保留视图结构，其中画面描写同样遵守下方边界。
 
-## 整体风格＋构图描述
+## 单幅效果图两段结构
 
-用户要求单幅效果图时，正文组织为以下两部分，每条信息只写在其所属部分：
+1. **整体风格**：依次写图片类型、自然融入的时代地域与物质文化、视觉风格要求；写法、风格参考绑定与冲突检查见[视觉风格指南](style-aesthetic.md)和[地域锚点](regional-anchor.md)。
+2. **构图描述**：将剧情瞬间写成独立静帧，交代前景（近物与遮挡）、主体（外观、位置、正在发生的动作与持物）与背景（环境与空间关系）；按需写画幅、景别、角度与确需看清的对象。实用光源位置、时段与局部照明留在此段；整体光质、反差、色调、颗粒、锐度与景深归整体风格，不强套统一午后光或虚化。
 
-1. **整体风格**：保留图片类型与文化锚点。正文先定义图片类型，再自然写入地域、时代和必要物质文化；有视觉风格参考图时，只写“视觉风格参照[图片标识]”，没有参考图时才写有依据的关键视觉定义。用户指定真实剧照时，开头写“一张真实电影剧照”，文化信息不冠以“文化锚点为”等标签。视觉风格的引用与验证见 [style-aesthetic.md](style-aesthetic.md)，文化取舍见 [regional-anchor.md](regional-anchor.md)。
-2. **构图描述**：将选定的剧情瞬间写成一张独立剧照，简洁交代前景、主体、背景。前景写近处物体与遮挡；主体写可见外观、位置、正在发生的动作及必要持物；背景写环境与必要空间关系。按需补充画幅、景别、观察角度和确需看清的对象。具体窗、灯等光源的位置，以及剧情或用户明确要求的时段、局部照明关系可以保留；整体光质、反差、色调、颗粒、锐度和景深倾向归入整体风格。不要给所有候选额外固定同一种午后光、全画面清晰度或背景虚化。
+## 可见信息与写作工艺
 
-沿用用户指定的画面内容与视觉要求，构图写到前景、主体、背景及其关系清楚即可。
+- 不写作品介绍、故事背景、履历、头衔、剧情解释或抽象动机；仅将产生可见差异的信息转译为外貌、服装、材质与痕迹。版本号、候选名、参照出处与历史留记录，画内文字按类型合同另行声明。
+- 给人物自然的当下动作（不默认直视镜头）；多主体明确视觉主次；只写当前景别可见细节（近景不写裤鞋）；自拍感写观察几何（手臂伸向镜头）而非强塞画外手机。
+- 保留少量真实痕迹（碎发、自然衣褶、不均受光、磨损、手工差异、环境残留）；删同义词与抢主体的装饰，避免 `extremely detailed`、`4K`、`ultra-realistic` 等僵硬画质堆叠。
 
-整体风格规定画面中已有材质与状态的呈现方式；具体人物、物件及伤情由该帧构图决定。回图是否额外引入了本帧没有的内容，由人审查后指出。
+## 短例与平台路由
 
-构图描述不写作品介绍、故事背景、角色履历、身份头衔、剧情解释或抽象动机。文化锚点在整体风格中明确保留，其对当前画面的影响落实为有依据的服装、装备、建筑、材质与生活痕迹；不因限制背景介绍而删除文化锚点。姓名、职务和剧情等信息只在内部用于识别对象或理解材料，画面需要的部分转译为可见特征，未产生可见差异的信息省略。
-
-正文使用短句，写清参考用途、主体和关系。版本号、候选方向名、参照作品、剧本适配分析、参数出处、评审说明及生成历史保存在记录中，不进入这两段；不写“《某片》风格”。有风格参考图时省略风格词；没有参考图时才把关键可见定义写入正文。实际需要生成的画内文字按对应类型合同另行声明。
-
-正式资产板式按 `types/<asset>.md` 和 `contracts.md` 保留所需的视图、网格与结构指令；其中的构图描述同样遵守上述可见信息边界。
-
-## Keep the prompt visible and coherent
-
-- Give a person something natural to do instead of defaulting to looking at the viewer.
-- For multiple subjects, state the visual focus and supporting hierarchy.
-- Mention only details visible in the selected framing. A close-up should not describe trousers or shoes.
-- Describe the viewing geometry of a selfie rather than forcing a phone into frame when the phone should remain unseen.
-- Add a few useful imperfections such as loose hair, natural folds, uneven light, surface wear, hand-made variation, or environmental residue.
-- Remove synonyms, repeated quality claims, and decorative detail that competes with the main target.
-- Avoid empty stacks such as `extremely detailed`, `4K`, and `ultra-realistic` when they make skin, hair, light, or materials hard and artificial.
-
-## 关键短例
-
-以下仅示范局部写法，不是完整提示词或候选包；示例事实不带入其他项目。
-
-- 可见性：近景只拍上半身时，把“全套服装精致、鞋子沾泥”改为材料支持的“领口向外翻起，右肩有一道浅色擦痕”；不写画外鞋子。
-- 无参考图时的风格命名：“王家卫风格”可作为真实风格名称的写法示范；文字方案需有剧本依据，实际效果由人看图判断。不能改写成“《重庆森林》风格”，也不把名称本身当作稳定复现的证据。
-
-## Separate durable structure from model routing
-
-Model choice, text-rendering ability, weighting behavior, and punctuation interpretation change over time. Treat them as current platform guidance, not permanent design rules. State a model recommendation only when the user names the available platform or asks for routing.
-
-Asset boards may need more technical structure than a single-image prompt. Keep that structure purposeful: the design specification and generation instruction still belong in one copy-ready prompt.
+- **可见性**：近景只拍上半身时，不写“鞋子沾泥”，改写材料支持的“领口外翻，右肩有浅色擦痕”。
+- **无图风格名**：“王家卫风格”须配剧本依据与具体可见定义（效果由人审），禁写“《重庆森林》风格”。
+- 模型选择、文字能力与权重属当前平台路由，仅在用户点名平台或询问时给出；设计规格与生成指令仍合写为一份提示词。

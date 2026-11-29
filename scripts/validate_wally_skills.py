@@ -14,24 +14,28 @@ import xml.etree.ElementTree as ET
 
 SKILLS = {
     "story-idea-generator": "story-idea-generator@2026-09-19-v1.2-four-act-ten-sequences",
-    "wally-helper": "wally-helper@2026-11-09-v4.7-single-scene-assets",
+    "wally-helper": "wally-helper@2026-11-29-v4.8-sound-designer",
     "wally-screenplay-writer": "wally-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff",
     "wally-storyboard-designer": "wally-storyboard-designer@2026-10-24-v4.1-on-demand-tools",
     "wally-asset-designer": "wally-asset-designer@2026-11-28-v3.16-cxx-back-head-layout",
     "wally-camera-designer": "wally-camera-designer@2026-10-30-v1.5-conditional-flare",
     "wally-performance-designer": "wally-performance-designer@2026-10-30-v1.0-higgs-acting-fusion",
+    "higgsfield-fight-scene": "higgsfield-fight-scene@2026-10-30-v2.4-project-entry",
     "wally-visual-style-extractor": "wally-visual-style-extractor@2026-09-14-v1.7-optional-artifacts",
+    "wally-sound-designer": "wally-sound-designer@2026-11-29-v1.0-post-sfx-transition",
 }
 
 README_VERSIONS = {
     "story-idea-generator": "V1.2",
-    "wally-helper": "V4.7",
+    "wally-helper": "V4.8",
     "wally-screenplay-writer": "V2.4",
     "wally-storyboard-designer": "V4.1",
     "wally-asset-designer": "V3.16",
     "wally-camera-designer": "V1.5",
     "wally-performance-designer": "V1.0",
+    "higgsfield-fight-scene": "V2.4",
     "wally-visual-style-extractor": "V1.7",
+    "wally-sound-designer": "V1.0",
 }
 
 # Byte-identical copies that let each skill work standalone.
@@ -103,7 +107,7 @@ def fail(errors: list[str], message: str) -> None:
     errors.append(message)
 
 
-def skill_root(candidate: Path) -> Path:
+def resolve_skills_root(candidate: Path) -> Path:
     for nested in (
         candidate,
         candidate / "repository",
@@ -127,7 +131,7 @@ def iter_files(root: Path):
 
 def iter_skill_files(root: Path):
     """Yield only the managed skill trees from a collection or repo root."""
-    for name in (*SKILLS, "higgsfield-fight-scene"):
+    for name in SKILLS:
         yield from iter_files(root / name)
 
 
@@ -151,44 +155,134 @@ def parse_frontmatter(path: Path, errors: list[str]) -> tuple[str, str]:
     return name_match.group(1).strip(), frontmatter
 
 
-def check_links(skills: Path, errors: list[str]) -> None:
+def strip_fenced_code_blocks(text: str) -> str:
+    out: list[str] = []
+    fence: str | None = None
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if fence is None:
+            if stripped.startswith("```") or stripped.startswith("~~~"):
+                fence = stripped[:3]
+                continue
+            out.append(line)
+        elif stripped.startswith(fence):
+            fence = None
+    return "\n".join(out)
+
+
+def gfm_heading_slugs(text: str) -> set[str]:
+    slugs: set[str] = set()
+    counts: dict[str, int] = {}
+    for line in strip_fenced_code_blocks(text).splitlines():
+        match = re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", line)
+        if not match:
+            continue
+        heading = re.sub(r"\[([^\]]*)\]\([^)]+\)", r"\1", match.group(1)).replace("`", "")
+        base = "".join(
+            "-" if ch == " " else ch
+            for ch in heading.lower()
+            if ch == " " or ch.isalnum() or ch in ("-", "_")
+        )
+        if not base:
+            continue
+        idx = counts.get(base, 0)
+        counts[base] = idx + 1
+        slugs.add(base if idx == 0 else f"{base}-{idx}")
+    return slugs
+
+
+def _validate_link_target(
+    source_path: Path,
+    file_part: str,
+    anchor: str,
+    possible: tuple[Path, ...],
+    resolved_scope: Path,
+    errors: list[str],
+    slug_cache: dict[Path, set[str]],
+) -> None:
+    if not file_part and anchor:
+        slugs = slug_cache.setdefault(source_path, gfm_heading_slugs(source_path.read_text(encoding="utf-8")))
+        if anchor not in slugs:
+            fail(errors, f"{source_path}: missing anchor #{anchor}")
+        return
+    valid_targets: list[Path] = []
+    for target in possible:
+        resolved = target.resolve()
+        if (resolved == resolved_scope or resolved_scope in resolved.parents) and resolved.exists():
+            valid_targets.append(resolved)
+    if not valid_targets:
+        fail(errors, f"{source_path}: missing reference {file_part}")
+        return
+    if anchor:
+        md_targets = [target for target in valid_targets if target.is_file() and target.suffix == ".md"]
+        if md_targets and not any(
+            anchor in slug_cache.setdefault(target, gfm_heading_slugs(target.read_text(encoding="utf-8")))
+            for target in md_targets
+        ):
+            fail(errors, f"{source_path}: missing anchor {file_part}#{anchor}")
+
+
+def check_links(skills: Path, errors: list[str], *, repo_root: Path | None = None) -> None:
+    slug_cache: dict[Path, set[str]] = {}
     for path in iter_skill_files(skills):
         if path.suffix != ".md":
             continue
         text = path.read_text(encoding="utf-8")
         if any(line.rstrip("\n").endswith((" ", "\t")) for line in text.splitlines(keepends=True)):
             fail(errors, f"{path}: trailing whitespace")
-        candidates = [m.group(1) for m in MARKDOWN_LINK.finditer(text)]
-        candidates.extend(m.group(1) for m in CODE_MD.finditer(text))
-        for raw in candidates:
-            raw = raw.split("#", 1)[0].strip()
-            if (path.relative_to(skills).as_posix(), raw) in ARCHIVAL_NON_DEPENDENCIES:
+        candidates: list[tuple[str, bool]] = [(m.group(1), False) for m in MARKDOWN_LINK.finditer(text)]
+        candidates.extend((m.group(1), True) for m in CODE_MD.finditer(text))
+        relative = path.relative_to(skills)
+        owner = skills / relative.parts[0] if relative.parts[0] in SKILLS else skills
+        resolved_owner = owner.resolve()
+        for raw, is_code_md in candidates:
+            raw_stripped = raw.strip()
+            if raw_stripped.startswith(("http://", "https://", "mailto:", "/")):
                 continue
-            if not raw or raw.startswith(("http://", "https://", "mailto:", "/")):
+            if "#" in raw_stripped:
+                file_part, anchor = (part.strip() for part in raw_stripped.split("#", 1))
+            else:
+                file_part, anchor = raw_stripped, ""
+            if (relative.as_posix(), file_part) in ARCHIVAL_NON_DEPENDENCIES:
                 continue
-            if any(token in raw for token in ("<", ">", "*", "[", "]")):
+            if any(token in file_part for token in ("<", ">", "*", "[", "]")):
                 continue
-            relative = path.relative_to(skills)
-            owner = (
-                skills / relative.parts[0]
-                if relative.parts[0] in (*SKILLS, "higgsfield-fight-scene")
-                else skills
-            )
+            if is_code_md and " " in file_part:
+                continue
+            if not file_part and not anchor:
+                continue
             possible = (
-                path.parent / raw,
-                owner / raw,
-                owner / "references" / raw,
-                owner / "templates" / raw,
-                owner / "types" / raw,
+                path.parent / file_part,
+                owner / file_part,
+                owner / "references" / file_part,
+                owner / "templates" / file_part,
+                owner / "types" / file_part,
             )
-            resolved_owner = owner.resolve()
-            valid = False
-            for target in possible:
-                resolved = target.resolve()
-                if resolved == resolved_owner or resolved_owner in resolved.parents:
-                    valid = valid or resolved.exists()
-            if not valid:
-                fail(errors, f"{path}: missing reference {raw}")
+            _validate_link_target(path, file_part, anchor, possible, resolved_owner, errors, slug_cache)
+
+    if repo_root is not None:
+        resolved_repo = repo_root.resolve()
+        for doc_name in ("README.md", "THIRD_PARTY_NOTICES.md", "CHANGELOG.md"):
+            doc_path = repo_root / doc_name
+            if not doc_path.is_file():
+                continue
+            text = doc_path.read_text(encoding="utf-8")
+            if any(line.rstrip("\n").endswith((" ", "\t")) for line in text.splitlines(keepends=True)):
+                fail(errors, f"{doc_path}: trailing whitespace")
+            for match in MARKDOWN_LINK.finditer(text):
+                raw_stripped = match.group(1).strip()
+                if raw_stripped.startswith(("http://", "https://", "mailto:", "/")):
+                    continue
+                if "#" in raw_stripped:
+                    file_part, anchor = (part.strip() for part in raw_stripped.split("#", 1))
+                else:
+                    file_part, anchor = raw_stripped, ""
+                if any(token in file_part for token in ("<", ">", "*", "[", "]")):
+                    continue
+                if not file_part and not anchor:
+                    continue
+                possible = (doc_path.parent / file_part, repo_root / file_part)
+                _validate_link_target(doc_path, file_part, anchor, possible, resolved_repo, errors, slug_cache)
 
 
 def check_public_safety(root: Path, errors: list[str], *, skills_only: bool = False) -> None:
@@ -196,12 +290,28 @@ def check_public_safety(root: Path, errors: list[str], *, skills_only: bool = Fa
     # source without treating the policy definitions as leaked content.
     forbidden = (
         "/" + "Users" + "/",
+        "/" + "Applications" + "/",
         "BEGIN " + "OPENSSH PRIVATE KEY",
         "BEGIN " + "PRIVATE KEY",
         ".codex/" + "sessions/",
         "build-perfect-" + "ai-video-skill",
+        "dreamina-" + "canvas-cli",
+        "libtv-" + "cli",
+        "Skill " + "Library",
+        "skill-" + "library",
+        "skill_" + "root",
+        "`" + "sound" + "`",
+        "feishu-doc-" + "multimodal-fetch",
+        "knowledge-" + "broll",
+        "wally-action-" + "designer-6f",
     )
-    files = iter_skill_files(root) if skills_only else iter_files(root)
+    forbidden_patterns = (
+        re.compile(r"(?<!wally-)" + "sound" + r"-design\b"),
+        re.compile(r"\bload_" + r"[0-9a-f]{32}\b"),
+        re.compile(r"即梦\s*" + "director", re.IGNORECASE),
+        re.compile(r"wally-" + r"helper.{0,40}v5\.0|v5\.0.{0,40}wally-" + "helper", re.IGNORECASE),
+    )
+    files = list(iter_skill_files(root) if skills_only else iter_files(root))
     for path in files:
         if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in TEXT_FILENAMES:
             continue
@@ -209,6 +319,17 @@ def check_public_safety(root: Path, errors: list[str], *, skills_only: bool = Fa
         for token in forbidden:
             if token in text:
                 fail(errors, f"{path}: public-safety token {token!r}")
+        for pattern in forbidden_patterns:
+            if pattern.search(text):
+                fail(errors, f"{path}: public-safety pattern {pattern.pattern!r}")
+    skills_base = root if skills_only else (resolve_skills_root(root) if all((root / name).is_dir() for name in SKILLS) else root)
+    skill_only_token = "wally-" + "action-designer"
+    for path in iter_skill_files(skills_base):
+        if path.suffix.lower() not in TEXT_SUFFIXES and path.name not in TEXT_FILENAMES:
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if skill_only_token in text:
+            fail(errors, f"{path}: non-public split reference {skill_only_token!r}")
 
 
 def check_retired_unit_absent(
@@ -285,7 +406,7 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
             r"(?:叙事短片.{0,40}5\s*[-–]\s*10\s*分钟|"
             r"5\s*[-–]\s*10\s*分钟.{0,40}叙事短片)"
         ),
-        "feature": r"(?:长片.{0,20}90\s*分钟|90\s*分钟.{0,20}长片)",
+        "feature": r"(?:长片.{0,20}90(?:\s*[-–]\s*100)?\s*分钟|90(?:\s*[-–]\s*100)?\s*分钟.{0,20}长片)",
         "series": r"(?:剧集.{0,40}(?:连续剧|多集内容)|多集剧集)",
     }
     if not any(label in screenplay for label in ("四格式", "四种格式")):
@@ -344,21 +465,21 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
             fail(errors, f"Screenplay narrative base deliverable contract is missing: {phrase}")
 
     concept_format = (screenplay_root / "references/format-ultrashort.md").read_text(encoding="utf-8")
-    concept_workflow = concept_format.split("## What-If工作流", 1)[-1].split("# Part B", 1)[0]
+    concept_workflow = concept_format.split("## What-If工作流", 1)[-1].split("## Part B", 1)[0]
     concept_steps = tuple(
-        re.findall(r"(?m)^### 第[一二三]步：(.+)$", concept_workflow)
+        re.findall(r"(?m)^### What-If 第[一二三]步：(.+)$", concept_workflow)
     )
     if concept_steps != ("概念锻造", "结构与视听设计", "全片剧本"):
         fail(errors, "Screenplay concept-ultrashort three-step workflow is missing or reordered")
-    how_to_workflow = concept_format.split("## How-to-Tell工作流", 1)[-1].split("# Part C", 1)[0]
+    how_to_workflow = concept_format.split("## How-to-Tell工作流", 1)[-1].split("## Part C", 1)[0]
     how_to_steps = tuple(
-        re.findall(r"(?m)^### 第[一二三]步：(.+)$", how_to_workflow)
+        re.findall(r"(?m)^### How-to-Tell 第[一二三]步：(.+)$", how_to_workflow)
     )
     if how_to_steps != ("形式发现", "结构与视听设计", "全片剧本"):
         fail(errors, "Screenplay How-to-Tell three-step workflow is missing or reordered")
     for phrase in (
-        "不套用 What-If 的 A-E 结构",
-        "不强制设置 What-If 式翻转",
+        "不套用 What-If 的 A–E 结构",
+        "不强制设 What-If 式翻转",
     ):
         if phrase not in how_to_workflow:
             fail(errors, f"Screenplay How-to-Tell retains a What-If conflict: {phrase}")
@@ -423,7 +544,7 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
             "用户要求改写时",
             "可直接替换的改写稿",
             "不回滚范围外已通过的决定",
-            "只保留用户本轮范围内的适用项",
+            "定向任务只检本轮范围及必要上下文",
             "该步未全部完成时",
         )
     ):
@@ -433,31 +554,31 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
 
     series_format = (screenplay_root / "references/format-series.md").read_text(encoding="utf-8")
     for heading in (
-        "### 阶段 A：季度规划",
-        "### 阶段 B：分集大纲",
-        "### 阶段 C：逐集剧本（通用八步流程）",
+        "## 阶段 A：季度规划",
+        "## 阶段 B：分集大纲",
+        "## 阶段 C：逐集剧本（通用八步流程）",
     ):
         if heading not in series_format:
             fail(errors, f"Screenplay series workflow is missing: {heading}")
     if "配置不是独立审批阶段" not in series_format:
         fail(errors, "Screenplay series configuration creates an ambiguous extra gate")
     feature_format = (screenplay_root / "references/format-feature.md").read_text(encoding="utf-8")
-    if "不要求读取短片格式来补全输出" not in feature_format:
+    if "format-short.md" in feature_format:
         fail(errors, "Screenplay feature workflow has an implicit short-format dependency")
-    if "以下内容只增加剧集单集要求，不替换基础交付" not in series_format:
+    if "逐集进入 [开发细则](development-workflow.md) 的八步基础交付合同，并叠加以下剧集单集要求" not in series_format:
         fail(errors, "Screenplay series episode workflow does not inherit the base deliverables")
     for phrase in (
-        "第二步的单集梗概来自阶段 B",
-        "第四步的前史与世界观来自阶段 A",
-        "引用并确认对应既有产物即满足八步基础交付",
-        "不扩成整集或全季审计",
-        "整集场景全部通过后才进入第八步",
+        "引用并确认阶段 B 中本集 Logline 与结构概要",
+        "引用并确认阶段 A 前史",
+        "步骤 2 与步骤 4 默认直接引用并确认阶段 B／阶段 A 既有产物",
+        "定向任务只检本轮范围与必要连续性",
+        "分步开发中每约 6 场可为一交付批次",
     ):
         if phrase not in series_format:
             fail(errors, f"Screenplay series overlay conflict remains: {phrase}")
     for phrase in (
-        "不扩成全片审计",
-        "全部 Sequence 通过后才进入第八步",
+        "定向对白、旁白、场景或结构任务只执行本轮范围及必要上下文中的适用项",
+        "全部通过后再进第八步",
     ):
         if phrase not in feature_format:
             fail(errors, f"Screenplay feature overlay conflict remains: {phrase}")
@@ -474,8 +595,8 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
     ):
         if phrase not in screenplay:
             fail(errors, f"Screenplay scoped continuation contract is missing: {phrase}")
-    if "这不是内容审批或正式锁定" not in (
-        screenplay_root / "references/core-methodology.md"
+    if "并非内容审批或锁定" not in (
+        screenplay_root / "references/memory-checkpoints.md"
     ).read_text(encoding="utf-8"):
         fail(errors, "Screenplay memory checkpoint is ambiguous with approval locking")
 
@@ -550,6 +671,23 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         if phrase not in camera_contract:
             fail(errors, f"Camera contract is missing: {phrase}")
 
+    for phrase in (
+        "wally-storyboard-designer",
+        "wally-sound-designer",
+        "作品定义",
+    ):
+        if phrase not in camera_entry:
+            fail(errors, f"Camera entry is missing 3-split boundary: {phrase}")
+    camera_troubleshooting = (camera_root / "references/camera-troubleshooting.md").read_text(encoding="utf-8")
+    if "对应视角素材" in camera_troubleshooting:
+        fail(errors, "Camera troubleshooting retains retired multi-angle phrase")
+    for forbidden_style in ("MEGA-REAL", "NOBODY can tell", "不写汗液、汗湿描写"):
+        if forbidden_style in camera_contract:
+            fail(errors, f"Camera contract retains deprecated phrase: {forbidden_style}")
+    camera_granularity = (camera_root / "references/granularity.md").read_text(encoding="utf-8")
+    if "仅在剧情或用户明确要求时写入" not in camera_granularity:
+        fail(errors, "Camera granularity lacks conditional sweat-detail wording")
+
     performance_root = skills / "wally-performance-designer"
     performance_entry = (performance_root / "SKILL.md").read_text(encoding="utf-8")
     for reference in (
@@ -560,9 +698,33 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
             fail(errors, f"Performance task reference is not discoverable: {reference}")
     if "完整档先交付设计说明" not in performance_entry:
         fail(errors, "Performance entry lacks the full-tier design-note confirmation")
+    if "作品定义" not in performance_entry:
+        fail(errors, "Performance entry is missing ## 作品定义 inheritance")
     performance_fields = (performance_root / "references/performance-fields.md").read_text(encoding="utf-8")
     if "逐拍表演只出现在 THE SHOT 的时间段里" not in performance_fields:
         fail(errors, "Performance delivery repeats beats outside THE SHOT")
+
+    sound_root = skills / "wally-sound-designer"
+    sound_entry = (sound_root / "SKILL.md").read_text(encoding="utf-8")
+    for token in ("references/cues.md", "references/examples.md", "references/music-transition.md", "wally-camera-designer"):
+        if token not in sound_entry:
+            fail(errors, f"Sound designer entry is missing: {token}")
+    sound_transition = (sound_root / "references/music-transition.md").read_text(encoding="utf-8")
+    for token in ("../scripts/render_transition.py", "../assets/music-transition/SOURCES.md"):
+        if token not in sound_transition:
+            fail(errors, f"Sound music-transition doc is missing: {token}")
+    if not (sound_root / "scripts/render_transition.py").is_file():
+        fail(errors, "Sound designer render_transition.py is missing")
+    for sound_asset in (
+        "01_Riser.flac",
+        "02_Gate_Hit.flac",
+        "03_Short_Tail.flac",
+        "04_Windy_Swish.flac",
+        "05_Wind_Chimes.flac",
+        "SOURCES.md",
+    ):
+        if not (sound_root / "assets/music-transition" / sound_asset).is_file():
+            fail(errors, f"Sound designer asset is missing: {sound_asset}")
 
     fight_root = skills / "higgsfield-fight-scene"
     fight_entry_path = fight_root / "SKILL.md"
@@ -597,33 +759,35 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         fail(errors, "Storyboard retains dead handoff reference")
     if "READY_FOR_FIXED_STORYBOARD_PROMPT" in storyboard_tree:
         fail(errors, "Storyboard retains obsolete READY gate")
-    for token in ("scene-divided", "tables", "images", "partial", "conflicting", "mixture"):
+    for token in ("分场剧本", "表格", "图片", "局部产物", "冲突草稿", "混合材料"):
         if token not in storyboard:
             fail(errors, f"Storyboard open-input contract is missing {token!r}")
     svg_rules = (storyboard_root / "references/scene-layout-svg-rules.md").read_text(encoding="utf-8")
     for phrase in (
-        "Use explicit source scenes.",
-        "Show only the initial state.",
-        "Include only active interaction content.",
-        "Preserve true top-down geometry.",
-        "name only what is missing and stop",
+        "严格使用显式源场景。",
+        "只呈现初始状态。",
+        "仅包含有效交互元素与必要空间锚点。",
+        "保持真实俯视几何与朝向。",
+        "仅列出缺项并停止",
     ):
         if phrase not in svg_rules:
             fail(errors, f"Storyboard Scene SVG route is missing: {phrase}")
     if re.search(r"(?i)full[- ]chain|WAITING_FOR_|## Output gates", storyboard_tree):
         fail(errors, "Storyboard retains a cross-module lifecycle or approval gate")
+    if "测试层" in storyboard_tree:
+        fail(errors, "Storyboard reverted to retired V4.0 test-layer framing")
     for phrase in (
-        "Provide on-demand storyboard-domain functions",
-        "Preserve the latest explicit or approved `作品定义`",
+        "分镜脚本、白模视频、场景布局与提示词检查可分别取用",
+        "保留最新明确或已批准的 `作品定义`",
     ):
         if phrase not in storyboard:
             fail(errors, f"Storyboard work-definition inheritance is missing: {phrase}")
     director_contract = (storyboard_root / "references/director-script-output-contract.md").read_text(encoding="utf-8")
     for phrase in (
-        "Copy the source screenplay's `## 作品定义` block verbatim",
+        "当源剧本包含 `## 作品定义` 区块时，将其逐字复制到完整分镜脚本中",
         "## 作品定义",
-        "## Targeted Revision",
-        "## Shot format",
+        "## 定向修订",
+        "## 镜头格式",
         "## 画面内容合同",
         "默认只写一个主要主体和一个核心可见动作或状态",
         "前景、背景和道具都不是必填项",
@@ -660,13 +824,21 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
         if (skills / "wally-asset-designer" / retired).exists():
             fail(errors, f"Asset retains retired resource {retired}")
 
-    prop_state = skills / "wally-asset-designer/types/pxx-state.md"
+    asset_root = skills / "wally-asset-designer"
+    for board in ("assets/cxx-layout-board.png", "assets/pxx-layout-board.png"):
+        board_path = asset_root / board
+        if not board_path.is_file() or board_path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
+            fail(errors, f"Asset V3.16 PNG layout board missing or invalid: {board}")
+    if (asset_root / "templates/dynamic-character-reference-10s 2.txt").exists():
+        fail(errors, "Asset retains duplicate dynamic-character-reference-10s 2.txt")
+
+    prop_state = asset_root / "types/pxx-state.md"
     if not prop_state.is_file():
         fail(errors, "Static Pxx-state contract is missing")
     else:
         state_text = prop_state.read_text(encoding="utf-8")
         labels = (
-            "**基础道具参考**", "**目标状态**", "**状态变化**",
+            "**参考绑定**", "**目标状态**", "**状态变化**",
             "**保持不变**", "**材质与物理表现**",
         )
         positions = [state_text.find(label) for label in labels]
@@ -674,8 +846,8 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
             fail(errors, "Static Pxx-state core fields are missing or out of order")
         for phrase in (
             "一个已批准基础 `Pxx`", "缺图时指出缺失并停止",
-            "只有用户明确要求草案", "画面只呈现一个目标状态",
-            "每个目标状态单独制作一张主视图",
+            "仅在用户明确要求草案", "画面只呈现一个目标状态",
+            "每个目标状态单做一张主视图",
         ):
             if phrase not in state_text:
                 fail(errors, f"Static Pxx-state contract is missing: {phrase}")
@@ -685,23 +857,29 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
     if "## Boundaries" not in visual_skill:
         fail(errors, "Visual Style boundaries section is missing")
     for phrase in (
-        "Do not design static-asset identities",
-        "Do not design a shot sequence",
-        "dialogue, or audio",
-        "final image-to-video or text-to-video prompts",
+        "static assets",
+        "shot sequences",
+        "dialogue, audio",
+        "final image/video prompts",
     ):
         if phrase not in visual_skill:
             fail(errors, f"Visual Style boundary is missing: {phrase}")
-    if "does not authorize filling those three JSON keys" not in visual_skill:
+    if (
+        "keeps `subject`, `scene`, and `camera` strictly user-supplied or fillable placeholders" not in visual_skill
+        or "never in `camera`" not in visual_templates
+    ):
         fail(errors, "Visual Style does not protect subject/scene/camera JSON ownership")
+    for forbidden_ref in ("wally-action-designer", "HYPER-REAL CAPTURE", "Director-General Hub"):
+        if forbidden_ref in visual_skill:
+            fail(errors, f"Visual Style retains non-public reference: {forbidden_ref}")
     analysis_section = visual_templates.split("## Analysis Card", 1)[-1].split("## Three-Stage Brief", 1)[0]
     analysis_blocks = re.findall(r"```text\n(.*?)```", analysis_section, re.DOTALL)
     if not analysis_blocks or len(re.findall(r"(?m)^Evidence strength:\s*$", analysis_blocks[0])) != 1:
         fail(errors, "Analysis Card must have exactly one top-level Evidence strength owner")
     for phrase in (
         "Canonical match: none confirmed",
-        "direct source URL or a precise offline source note",
-        "state match strength",
+        "direct source URL or precise offline source note",
+        "its direct relevance, and match strength",
         '"term": "<canonical or supporting established term>"',
         '"camera": "<user-supplied camera value, or reusable placeholder>"',
     ):
@@ -750,6 +928,9 @@ def check_repository_metadata(root: Path, errors: list[str]) -> None:
         fail(errors, "CHANGELOG lacks the 2026-08-19 Storyboard V3.9 four-rule layout entry")
     if "Screenplay 升级为 V2.0" not in changelog or "正式收敛为四种格式" not in changelog:
         fail(errors, "CHANGELOG lacks the 2026-08-18 Screenplay V2.0 entry")
+    notices_path = root / "THIRD_PARTY_NOTICES.md"
+    if not notices_path.is_file() or "wally-sound-designer/assets/music-transition/SOURCES.md" not in notices_path.read_text(encoding="utf-8"):
+        fail(errors, "THIRD_PARTY_NOTICES.md lacks wally-sound-designer CC0 attribution reference")
     if not workflow_path.is_file() or "validate-wally-skills:" not in workflow_path.read_text(encoding="utf-8"):
         fail(errors, "validate-wally-skills GitHub Actions job is missing")
     if not test_path.is_file():
@@ -773,7 +954,7 @@ def main() -> int:
 
     errors: list[str] = []
     supplied_root = args.skills_root.resolve()
-    skills = skill_root(supplied_root)
+    skills = resolve_skills_root(supplied_root)
 
     for directory, version in SKILLS.items():
         root = skills / directory
@@ -793,7 +974,11 @@ def main() -> int:
         ):
             fail(errors, f"{directory}: shared entry must disable implicit invocation")
 
-    check_links(skills, errors)
+    check_links(
+        skills,
+        errors,
+        repo_root=supplied_root if (supplied_root / "README.md").is_file() else None,
+    )
     if (supplied_root / "README.md").is_file():
         check_retired_unit_absent(supplied_root, errors)
     else:
@@ -804,9 +989,9 @@ def main() -> int:
     check_repository_metadata(supplied_root, errors)
 
     if args.repo_root:
-        compare_trees(skills, skill_root(args.repo_root.resolve()), "repository", errors)
+        compare_trees(skills, resolve_skills_root(args.repo_root.resolve()), "repository", errors)
     if args.snapshot_root:
-        compare_trees(skills, skill_root(args.snapshot_root.resolve()), "snapshot", errors)
+        compare_trees(skills, resolve_skills_root(args.snapshot_root.resolve()), "snapshot", errors)
 
     if args.repo_root:
         check_public_safety(args.repo_root.resolve(), errors)

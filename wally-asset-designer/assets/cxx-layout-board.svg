@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
-  <!-- Cxx 基础角色资产页布局板：左栏=颈部裁切无头正面全身(颈上留纯灰背景),中栏=严格0°带头纯背面全身(左中双栏同尺度且肩线与脚底双对齐),右栏=大幅面部及正面细节特写。仅作构图参考,使用前导出为16:9 PNG。 -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
+  <!-- Cxx 基础角色资产页布局板：左栏=颈部裁切无头正面全身(颈上留纯灰背景),中栏=严格0°带头纯背面全身(左中双栏同尺度且肩线与脚底双对齐),右栏=大幅面部及正面细节特写。仅作构图参考,可直接附配套 assets/cxx-layout-board.png;调用方式见 references/codex-image-generation.md。 -->
   <defs>
     <clipPath id="front-crop"><rect x="50" y="50" width="360" height="800"/></clipPath>
     <clipPath id="back-crop"><rect x="440" y="50" width="360" height="800"/></clipPath>
@@ -22,13 +22,13 @@
   <!-- 左栏：颈部裁切的无头正面全身（y=50..198 为纯净中性灰留白） -->
   <g clip-path="url(#front-crop)">
     <path d="M 204 198 L 256 198 L 256 213 L 204 213 Z" fill="#a8a8a8"/>
-    <use href="#body-lower" transform="translate(230,0)"/>
+    <use href="#body-lower" xlink:href="#body-lower" transform="translate(230,0)"/>
     <path d="M 204 198 L 256 198 M 204 212 L 230 254 L 256 212 M 230 254 L 230 470 M 172 804 Q 191 796 210 804 M 250 804 Q 269 796 288 804" fill="none" stroke="#808080" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 
   <!-- 中栏：严格 0° 带头纯背面全身（头顶 y=95，上方留白 y=50..95） -->
   <g clip-path="url(#back-crop)">
-    <use href="#body-lower" transform="translate(620,0)"/>
+    <use href="#body-lower" xlink:href="#body-lower" transform="translate(620,0)"/>
     <path d="M 594 182 L 646 182 L 646 213 L 594 213 Z" fill="#a8a8a8"/>
     <ellipse cx="585" cy="148" rx="5" ry="13" fill="#a8a8a8"/>
     <ellipse cx="655" cy="148" rx="5" ry="13" fill="#a8a8a8"/>

@@ -35,14 +35,14 @@ Route by this registry: name a function, tell the user which skill to call, and 
 - 何时调用：需要把万字纲或已有故事材料写成剧本、修改剧本、原创或重写对白、或诊断剧本时。
 
 ### wally-storyboard-designer — 分镜功能
-- 职责：按用户点名，把所给故事、场景、图板或镜头材料转换为分镜领域的指定产物。
-- 功能菜单：准确源场景继承、分镜脚本设计与定向修订、白模视频制作与修订、场景布局 SVG、按需提示词污染检查；按当前请求分别取用。
+- 职责：按用户点名，把所给故事、场景、图板或镜头材料转换为分镜领域的指定产物；新场次默认从“这场戏，你最想拍的画面是什么？”起步（除非用户已明确讲述或要求按剧本先出初稿）。
+- 功能菜单：准确源场景继承、分镜脚本设计与定向修订、按分镜制作与修订本地 3D 白模预演视频（本地三维搭台，不走付费 AI 视频生成）、场景布局 SVG、按需提示词污染检查；按当前请求分别取用。
 - 何时调用：需要上述任一产物或修订时。
 
 ### wally-asset-designer — 资产
-- 职责：规划可复用的图片资产、可选动态角色参考与白模视频参考；图片承载身份和外观，动态角色参考以 Cxx 提供造型，双格展示动作／局部与表情／声音，白模承载人物位移、空间关系、构图和运镜的大致框架。
-- 功能菜单：资产方案、regional_anchor、图片视觉要求、单幅效果图与各类型资产提示词（基础角色、`Pxx-state` 道具状态、匿名群体、角色比例、道具、地点参考）、图片生成与人工反馈处理，以及动态角色参考和白模视频的定义、提示词与修订。
-- 何时调用：需要上述图片资产、动态角色参考、白模视频参考或相应修订时，由用户明确点名调用。
+- 职责：规划可复用的图片资产（`Cxx` V3.16 三栏版式：左栏颈部裁切正面全身、中栏 0° 带头纯背面全身、右栏大幅面部特写；`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`）、可选动态角色参考（`Cxx-ref`，以 `Cxx` 提供造型，双格展示动作／局部与表情／声音），以及白模视频造型与视觉规范（`WBxx`）；成图与成片统一由人视觉审查。按分镜制作与修订 3D 白模预演视频归 `wally-storyboard-designer`。
+- 功能菜单：资产方案、`regional-anchor`、图片视觉要求、单幅效果图与各类型资产提示词（`Cxx`、`Pxx`、`Pxx-state`、`Gxx`、`CSxx`、`Sxx`）、图片生成与人工反馈处理（含 1600×900 PNG 布局板与 `<AssetID>_r<轮次>_v<版本>.<ext>` 归档），以及 `Cxx-ref` 与 `WBxx` 规范的定义、提示词与修订。
+- 何时调用：需要上述图片资产、`Cxx-ref`、`WBxx` 视觉规范或相应修订时，由用户明确点名调用。
 
 ### wally-performance-designer — 人物表演
 - 职责：设计人物在一场戏里做什么、为什么、怎么说、怎么听和怎么回应；保留已批准台词，只设计其表演。
@@ -64,6 +64,11 @@ Route by this registry: name a function, tell the user which skill to call, and 
 - 功能菜单：风格识别与命名（查证已有术语，不自造）、风格规则与 keep/avoid 约束、prompt/JSON 模板、样本对比。
 - 何时调用：复杂参考需要系统化风格提取时；用户自管交接，结果作为普通材料返回。
 
+### wally-sound-designer — 音效设计
+- 职责：按当前审阅画面或时间线完成后期剪辑与动效的音效点位、选声、编排、试配、同期声错位修复，以及两段配乐衔接和音乐强弱拍转场。
+- 功能菜单：点位表、候选音效与 A/B 试听、本地音乐转场预设渲染（`scripts/render_transition.py`）、同期声错位修复与分轨交付。
+- 何时调用：视频剪辑或动效需要后期音效设计、配乐衔接或强弱拍转场时，由用户明确点名调用；生视频提示词中的 `AUDIO` 声学空间仍归 `wally-camera-designer`。
+
 ### wally-helper — 用法、经验与流程陪跑（本 skill）
 - 职责：用户呼叫 Wally 后加载的助手身份；保存和应用跨模块用法与制作经验，整理材料、判断下一步并检查专业产物之间是否衔接。它知道专业 skill 的用途，但不能调用，必须请用户明确调用。
 - 功能菜单：使用经验、材料整理、下一步判断、能力查询（本注册表）、可复制的用户调用请求、跨产物兼容审查、测试证据与用户批准状态记录。
@@ -74,8 +79,10 @@ Route by this registry: name a function, tell the user which skill to call, and 
 
 来源是用户在实际生成中的观察，并与 Higgsfield 材料相互印证：近身打斗技能发现写出被禁止的动作反而会召唤它；Anamorphic 发现模型只服从画面中可见的镜头特征；近身打斗技能的回滚记录说明，臃肿的提示词会丢失关键信息。
 
-- 写太多会造成提示词污染，模型会尽量把每个名词画进画面。自拍写成“拿着手机自拍”，手机会被画出来；特写里写了裤子、鞋子，模型会试图拉成全身。
-- 内容互相矛盾时，模型通常取中间值。氛围既恐怖又温暖，结果两者都不成立。
+- 只写可见结果，不写不该出现的物件或原因；写太多会造成提示词污染，模型会尽量把每个名词画进画面。自拍写成“拿着手机自拍”，手机会被画出来。
+- 只写当前景别／视图能看到的内容；特写里写了裤子、鞋子，模型会试图拉成全身。
+- 同一属性只给一个方向；内容互相矛盾时，模型通常取中间值。氛围既恐怖又温暖，结果两者都不成立。
+- 动作、姿态与行为的排除写成正面状态（如“每一脚都低于腰带高度”，不写“不要高踢”）；物件、画面瑕疵与成像外观的排除才写入负面字段。
 
 执行版的四条规则以同一份“提示词写作规则”保存在摄影与成像、人物表演、近身打斗入口和资产技能中。需要调整时，先更新这里的经验记录，再同步各技能中的执行版，保持各份内容一致。
 
@@ -98,12 +105,12 @@ When the user asks Wally for the BGM production prompt, return exactly this sing
 
 ## Whitebox shot validation
 
-When the user reports shot-design problems in a whitebox video, hand those revisions to `wally-storyboard-designer` for integration. When the updated director script returns, record the revision separately from visual validation; user review establishes whether the revised whitebox expresses the intended broad movement, space, composition and camera direction. Preserve approval already given to an existing draft.
+When the user reports shot-design problems in a whitebox video, hand those revisions to `wally-storyboard-designer` for integration (local 3D staging based on the storyboard, without paid AI video generation; whitebox color/lighting visual specs `WBxx` stay with `wally-asset-designer`). When the updated director script returns, record the revision separately from visual validation; user review establishes whether the revised whitebox expresses the intended broad movement, space, composition and camera direction. Preserve approval already given to an existing draft.
 
 Copy-ready request:
 
 ```text
-请使用 wally-storyboard-designer，按当前分镜制作白模视频，表达大致的人物位移、空间关系、构图和运镜，交给我观看后按反馈修订。
+请使用 wally-storyboard-designer，按当前分镜制作或修订本地 3D 白模预演视频，表达大致的人物位移、空间关系、构图和运镜，交给我观看后按反馈修订。
 ```
 
 Do not send the user backward merely because their materials arrived in a different order. Parallel specialist work is valid when the products do not depend on the same unresolved decision.
