@@ -17,7 +17,7 @@ SKILLS = {
     "wally-helper": "wally-helper@2026-11-29-v4.8-sound-designer",
     "wally-screenplay-writer": "wally-screenplay-writer@2026-10-30-v2.4-performance-camera-handoff",
     "wally-storyboard-designer": "wally-storyboard-designer@2026-10-24-v4.1-on-demand-tools",
-    "wally-asset-designer": "wally-asset-designer@2026-11-28-v3.16-cxx-back-head-layout",
+    "wally-asset-designer": "wally-asset-designer@2026-12-03-v3.17-cxx-full-head-layout",
     "wally-camera-designer": "wally-camera-designer@2026-10-30-v1.5-conditional-flare",
     "wally-performance-designer": "wally-performance-designer@2026-10-30-v1.0-higgs-acting-fusion",
     "higgsfield-fight-scene": "higgsfield-fight-scene@2026-10-30-v2.4-project-entry",
@@ -30,7 +30,7 @@ README_VERSIONS = {
     "wally-helper": "V4.8",
     "wally-screenplay-writer": "V2.4",
     "wally-storyboard-designer": "V4.1",
-    "wally-asset-designer": "V3.16",
+    "wally-asset-designer": "V3.17",
     "wally-camera-designer": "V1.5",
     "wally-performance-designer": "V1.0",
     "higgsfield-fight-scene": "V2.4",
@@ -828,7 +828,17 @@ def check_module_contracts(skills: Path, errors: list[str]) -> None:
     for board in ("assets/cxx-layout-board.png", "assets/pxx-layout-board.png"):
         board_path = asset_root / board
         if not board_path.is_file() or board_path.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
-            fail(errors, f"Asset V3.16 PNG layout board missing or invalid: {board}")
+            fail(errors, f"Asset V3.17 PNG layout board missing or invalid: {board}")
+    for rel in (
+        "types/cxx.md",
+        "types/dynamic-character-video.md",
+        "templates/dynamic-character-reference-10s.txt",
+        "assets/cxx-layout-board.svg",
+    ):
+        rel_text = (asset_root / rel).read_text(encoding="utf-8")
+        for retired_phrase in ("颈部水平裁切", "颈部裁切", "无头正面", "左栏露头", "左栏露出头部"):
+            if retired_phrase in rel_text:
+                fail(errors, f"Asset V3.17 retains retired headless phrase {retired_phrase!r} in {rel}")
     if (asset_root / "templates/dynamic-character-reference-10s 2.txt").exists():
         fail(errors, "Asset retains duplicate dynamic-character-reference-10s 2.txt")
 

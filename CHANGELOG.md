@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-03
+
+- Asset V3.17 移除 `Cxx` 左栏颈部截头无头设计及全部相关条款：鉴于无头正面视图生图稳定性较差，将 `Cxx` 16:9 三栏版式改为左栏完整带头正面全身、中栏严格 0° 带头纯背面全身、右栏大幅面部与正面细节特写，左中双栏保持同尺度且头顶、肩线／领口与脚底三对齐。同步重绘 `assets/cxx-layout-board.svg` 与 `assets/cxx-layout-board.png`（`1600×900`），清理 `types/cxx.md`、`types/dynamic-character-video.md`、`templates/dynamic-character-reference-10s.txt`、`wally-helper/references/workflow-guide.md`、`README.md` 与契约校验中的截头／无头遗留说明。
+
 ## 2026-11-29
 
 - 新增 `wally-sound-designer` V1.0：纳入后期剪辑与动效音效设计模块（点位表、选声试配、同期声错位修复、两段配乐衔接与强弱拍转场，附 `scripts/render_transition.py` 与 5 条 Freesound CC0 预设音频层）。同步升级 Helper 至 V4.8 登记新模块与后期音效路由，补全 `README.md`、`THIRD_PARTY_NOTICES.md`、健康检查与合同测试。

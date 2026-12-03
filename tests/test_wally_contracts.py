@@ -361,7 +361,7 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("画面只呈现一个目标状态", state)
         self.assertIn("每个目标状态单做一张主视图", state)
 
-    def test_asset_v316_layout_boards_and_ids(self) -> None:
+    def test_asset_v317_layout_boards_and_ids(self) -> None:
         asset_root = REPO / "wally-asset-designer"
         self.assertFalse((asset_root / "templates/dynamic-character-reference-10s 2.txt").exists())
         for empty_dir in ("examples", "scripts", "tests"):
@@ -387,6 +387,21 @@ class SkillContractTests(unittest.TestCase):
         self.assertIn("xmlns:xlink=", cxx_svg)
         self.assertIn("xlink:href=", cxx_svg)
         self.assertIn("references/codex-image-generation.md", cxx_svg)
+        self.assertIn("完整带头正面全身", cxx_svg)
+        for retired in ("颈部裁切", "颈部水平裁切", "无头正面"):
+            self.assertNotIn(retired, cxx_svg)
+
+        cxx_md = self.read("wally-asset-designer/types/cxx.md")
+        self.assertIn("左栏为完整带头的正面全身视图", cxx_md)
+        self.assertIn("两栏的头顶、肩线／领口与双脚鞋底分别对齐", cxx_md)
+        for retired in ("颈部裁切", "颈部水平裁切", "无头正面", "左栏露头", "左栏露出头部"):
+            self.assertNotIn(retired, cxx_md)
+
+        dyn_md = self.read("wally-asset-designer/types/dynamic-character-video.md")
+        dyn_tpl = self.read("wally-asset-designer/templates/dynamic-character-reference-10s.txt")
+        for retired in ("颈部裁切", "无头正面"):
+            self.assertNotIn(retired, dyn_md)
+            self.assertNotIn(retired, dyn_tpl)
 
         pxx_svg = self.read("wally-asset-designer/assets/pxx-layout-board.svg")
         self.assertIn("references/codex-image-generation.md", pxx_svg)
@@ -395,6 +410,7 @@ class SkillContractTests(unittest.TestCase):
         contracts = self.read("wally-asset-designer/references/contracts.md")
         exec_doc = self.read("wally-asset-designer/references/codex-image-generation.md")
         sxx = self.read("wally-asset-designer/types/sxx.md")
+        self.assertIn("wally-asset-designer@2026-12-03-v3.17-cxx-full-head-layout", skill)
         for token in ("Cxx-ref", "WBxx"):
             self.assertIn(token, skill)
             self.assertIn(token, contracts)

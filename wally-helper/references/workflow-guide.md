@@ -40,7 +40,7 @@ Route by this registry: name a function, tell the user which skill to call, and 
 - 何时调用：需要上述任一产物或修订时。
 
 ### wally-asset-designer — 资产
-- 职责：规划可复用的图片资产（`Cxx` V3.16 三栏版式：左栏颈部裁切正面全身、中栏 0° 带头纯背面全身、右栏大幅面部特写；`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`）、可选动态角色参考（`Cxx-ref`，以 `Cxx` 提供造型，双格展示动作／局部与表情／声音），以及白模视频造型与视觉规范（`WBxx`）；成图与成片统一由人视觉审查。按分镜制作与修订 3D 白模预演视频归 `wally-storyboard-designer`。
+- 职责：规划可复用的图片资产（`Cxx` V3.17 三栏版式：左栏正面全身、中栏 0° 纯背面全身、右栏大幅面部特写，均完整带头；`Gxx`/`CSxx`/`Pxx`/`Pxx-state`/`Sxx`）、可选动态角色参考（`Cxx-ref`，以 `Cxx` 提供造型，双格展示动作／局部与表情／声音），以及白模视频造型与视觉规范（`WBxx`）；成图与成片统一由人视觉审查。按分镜制作与修订 3D 白模预演视频归 `wally-storyboard-designer`。
 - 功能菜单：资产方案、`regional-anchor`、图片视觉要求、单幅效果图与各类型资产提示词（`Cxx`、`Pxx`、`Pxx-state`、`Gxx`、`CSxx`、`Sxx`）、图片生成与人工反馈处理（含 1600×900 PNG 布局板与 `<AssetID>_r<轮次>_v<版本>.<ext>` 归档），以及 `Cxx-ref` 与 `WBxx` 规范的定义、提示词与修订。
 - 何时调用：需要上述图片资产、`Cxx-ref`、`WBxx` 视觉规范或相应修订时，由用户明确点名调用。
 

@@ -7,7 +7,7 @@ description: Use only when the user explicitly requests wally-asset-designer or 
 
 规划并交付可复用图片资产、可选动态角色参考（`Cxx-ref`）与白模造型规范（`WBxx`）。
 
-Version: `wally-asset-designer@2026-11-28-v3.16-cxx-back-head-layout`
+Version: `wally-asset-designer@2026-12-03-v3.17-cxx-full-head-layout`
 
 ## 共用边界
 
